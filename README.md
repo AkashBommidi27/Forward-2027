@@ -97,7 +97,7 @@ forward-2027/
 ├── app.js                     # State, storage, screens, and interactions
 ├── sw.js                      # Service worker for offline app shell
 ├── manifest.webmanifest       # PWA metadata
-├── icon.svg                   # App icon
+├── icon.svg, icon-*.png       # PWA and touch icons
 ├── docs/
 │   ├── images/               # Desktop/mobile screenshots
 │   └── ARCHITECTURE.md        # Technical notes and data model

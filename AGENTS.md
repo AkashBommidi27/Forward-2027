@@ -68,4 +68,3 @@ Build a dependable, private, engaging personal growth companion for 2027 and bey
 - Preserve the localStorage key `forward2027-data-v1` and JSON restore for older backups. `notes` is an additive array field.
 - The assistant is deterministic and local. Never describe it as a hosted LLM, fully autonomous agent, or real authentication system.
 - Run `npm run check` and test the main interactions at narrow mobile/desktop viewport widths.
-
