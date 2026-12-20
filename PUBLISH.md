@@ -1,47 +1,36 @@
-# Publish FORWARD 2027 to GitHub
+# Publishing FORWARD 2027
 
-**Target repository:** https://github.com/AkashBommidi27/Forward-2027
+The web app now has **two layers**: a responsive PWA frontend and an optional authenticated Supabase backend for sync and LLM assistance. **Uploading the static code alone does not enable cloud synchronization.**
 
-## Before publishing
+## Full checklist
 
-1. Confirm you have write access to this repository.
-2. Verify the remote is empty (or inspect its contents before merging). **Do not force-push or delete remote files.**
-3. Extract this ZIP into a folder, open Git Bash / terminal at the folder root.
-4. Check the files: `npm run check` (requires Node.js 22 or a compatible recent release).
-5. Check Git identity: `git config --global user.name` and `git config --global user.email`. Set them yourself if blank.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Supabase project setup, SQL migration, Edge Function deployment, secret configuration, Vercel/GitHub Pages deployment, and device acceptance tests.
 
-## If the remote repository is empty
+## Quick local preview
 
 ```bash
-git init
-git branch -M main
-git add .
-git commit -m "feat: bootstrap FORWARD 2027 local-first app"
-git remote add origin https://github.com/AkashBommidi27/Forward-2027.git
-git push -u origin main
+python -m http.server 8000
+# http://localhost:8000
 ```
 
-GitHub authentication may prompt you to log in or authorize a credential manager.
+The local-only app operates without credentials; users must export JSON backups for recovery.
 
-## If the remote repository already contains commits
-
-Do **not** run a blind `git push --force`. Clone the existing repository first, inspect its README, branches and files, then copy in the starter files and commit them on a feature branch. Resolve any overlapping changes deliberately.
+## Production static build
 
 ```bash
-git clone https://github.com/AkashBommidi27/Forward-2027.git
-cd Forward-2027
-git switch -c feature/initial-app
-# Copy starter files into this folder, preserving .git/
-git add .
-git commit -m "feat: add FORWARD 2027 local-first app"
-git push -u origin feature/initial-app
+# Both values are public client config. Never put a secret here.
+export SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
+export SUPABASE_PUBLISHABLE_KEY="YOUR_PUBLIC_KEY"
+npm run check
+npm run build
 ```
 
-Open a pull request to `main` and merge after review.
+Deploy `dist/` on an HTTPS origin. When values are omitted, the generated frontend transparently displays **Local only**. The model API key must be configured solely on the Supabase Edge Function.
 
-## After pushing
+## Vercel
 
-- Open the repository's **Actions** tab and ensure `Validate` passes.
-- Use `docs/GIT_WORKFLOW.md` and `AGENTS.md` for all future iterations.
-- Optional: enable GitHub Pages via **Settings → Pages**, deploy from `main`/root; this publishes the application files, **not** your private localStorage data. GitHub Pages/publication availability depends on your repo plan and visibility.
-- Continue to export your local JSON backups regularly. Git does not store them.
+Import the repo, select the included `vercel.json` configuration, provide the two public project variables in the dashboard, and redeploy. The Supabase Auth redirect allowlist and `ALLOWED_ORIGINS` must include the final Vercel origin.
+
+## GitHub Pages
+
+Enable Pages with **GitHub Actions** as source and optionally set the same variables as repository **Actions Variables**. The workflow is in `.github/workflows/deploy-pages.yml`. Until the workflow reports a successful deploy, do not share the proposed Pages URL as a verified working app.
