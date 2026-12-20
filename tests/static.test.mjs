@@ -9,8 +9,9 @@ const read = file => readFileSync(resolve(root, file), 'utf8');
 const html = read('index.html');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 
+// Dependency-free, static contract checks. Browser end-to-end tests are planned.
 test('HTML entrypoint loads existing local assets', () => {
-  for (const file of ['app.css', 'app.js', 'icon.svg', 'manifest.webmanifest']) {
+  for (const file of ['app.css', 'enhancements.css', 'app.js', 'companion.js', 'icon.svg', 'manifest.webmanifest']) {
     assert.ok(existsSync(resolve(root, file)), `${file} must exist`);
     assert.ok(html.includes(`"${file}"`), `${file} must be referenced by index.html`);
   }
@@ -26,7 +27,7 @@ test('PWA manifest has a valid local start and icon', () => {
 
 test('service worker precaches the app shell', () => {
   const sw = read('sw.js');
-  for (const file of ['index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon.svg']) {
+  for (const file of ['index.html', 'app.css', 'enhancements.css', 'app.js', 'companion.js', 'manifest.webmanifest', 'icon.svg']) {
     assert.ok(sw.includes(`./${file}`), `${file} must be precached`);
   }
 });
@@ -43,4 +44,19 @@ test('publication documentation and contributor guidance exist', () => {
   for (const file of ['README.md', 'ROADMAP.md', 'CHANGELOG.md', 'AGENTS.md', 'CONTRIBUTING.md', 'docs/GIT_WORKFLOW.md']) {
     assert.ok(existsSync(resolve(root, file)), `${file} missing`);
   }
+});
+
+
+test('privacy and assistant wiring stay locally scoped', () => {
+  const js = read('app.js');
+  const companion = read('companion.js');
+  const html = read('index.html');
+  assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /connect-src &#39;none&#39;|connect-src 'none'/);
+  assert.ok(js.includes('window.ForwardAPI'));
+  assert.ok(js.includes("'notes'"));
+  assert.ok(companion.includes('function renderNotes()'));
+  assert.ok(companion.includes('function execute(text)'));
+  assert.ok(!companion.includes('eval('));
+  assert.ok(!companion.includes('new Function('));
 });

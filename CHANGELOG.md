@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.0] — 2026-12-21
+
+### Added
+- Dedicated Notes workspace with searchable text, tags, pins, editing, and confirmed deletion.
+- Local FORWARD Companion panel with supported commands for goals, tasks, habits, notes, journal, reminders, finances, wellness, and app navigation.
+- System-following appearance, Sage/Ocean/Violet/Sunset accents, privacy curtain, and reduced-motion setting.
+- Mobile-specific layout refinement for narrow phones and improved keyboard focus indicators.
+- Browser Content Security Policy (CSP), explicitly restricted local action API, and six assistant regression tests.
+
+### Changed
+- Preserve existing browser data with additive notes/profile fields and JSON backup compatibility.
+- PWA cache now includes new application assets and uses a new cache version.
+- Documented the difference between local preferences and real accounts, and between the command assistant and a future LLM agent.
+
+### Limitations
+- No secure cloud authentication, server database, multi-device sync, background push notifications, or LLM inference.
+- Local storage is not encrypted; privacy curtain only obscures what is on screen.
+
+
+
 Important user-facing changes to FORWARD 2027 will be documented here.
 
 Format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are provisional while the app is a prototype.

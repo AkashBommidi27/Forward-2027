@@ -17,3 +17,12 @@ Do **not** publish tokens, personal journal entries, health/finance records, or 
 ## Supported versions
 
 The app is a **prototype**. There is currently no formal security support guarantee or published security update schedule.
+
+
+## v0.2.0 security notes
+
+This is a static, client-only PWA. It has no login credentials, auth cookies, account backend, AI API credentials, or server-side secrets. It adds a browser Content Security Policy, escapes note content, and gates mutations behind specific validated actions. Those controls are not substitutes for a backend threat model.
+
+The optional privacy curtain blurs sensitive parts of the interface; it **does not encrypt storage**, and it does not stop device owners, browser extensions, local malware or someone with developer-tools access from reading local records. Do not store passwords, tokens, government identifiers, medical records, or banking credentials.
+
+An eventual connected AI agent must use server-side model credentials, scoped per-user permissions, audited tool calls, confirmation for destructive/high-impact actions, and explicit opt-in before journal/finance data are transmitted to an external model.
