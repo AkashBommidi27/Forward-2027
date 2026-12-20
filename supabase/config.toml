@@ -1,0 +1,4 @@
+[functions.forward-agent]
+# New publishable keys are not legacy JWT-shaped; the function explicitly verifies
+# the user's bearer token with auth.getUser() and queries through RLS.
+verify_jwt = false

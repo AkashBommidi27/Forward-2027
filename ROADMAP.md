@@ -1,83 +1,38 @@
-# Product roadmap
+# FORWARD 2027 — Roadmap
 
-**Vision:** Make FORWARD a dependable, privacy-conscious personal companion that helps users plan deliberately, act consistently, review honestly, and improve over time.
+## v0.1.0 — Offline-first baseline (shipped)
+Goals, habit tracker, journal, wellness, finance, planning, focus and local backups.
 
-This document distinguishes **implemented functionality** from **proposed work**. Priorities are directional and can change after testing or user feedback; dates are deliberately not promised.
+## v0.2.0 — Responsive Notes and Companion (shipped)
+Responsive tablet/phone layouts, a searchable notes workspace, theme palettes, privacy settings and offline command assistant.
 
-## ✅ v0.1.0 — Working local-first prototype
+## v0.3.0 — Cloud and LLM integration (code prepared; backend deployment pending)
+- [x] Public config injection in a deployable static build.
+- [x] Email sign-up, sign-in and email-link UI using Supabase Auth SDK.
+- [x] Account-specific local caching and server-synchronized snapshot adapter.
+- [x] RLS migration with revision-checked writes and conflict handling.
+- [x] Pending offline-change tracking, account isolation and consent toggles.
+- [x] Supabase Edge Function source for authenticated, cost-limited AI queries.
+- [x] Validated AI action proposals with explicit approval gates.
+- [x] Vercel config and GitHub Pages workflow with public build variables.
+- [ ] Provision live Supabase database and apply migration.
+- [ ] Deploy Edge Function and configure model API key and allowed origins.
+- [ ] Deploy and verify reachable HTTPS site on phone and laptop.
+- [ ] Complete real multi-device / cross-account security acceptance tests.
 
-- [x] Responsive dashboard with dark and light themes
-- [x] Goals, targets, milestones, and an editable 2027 plan
-- [x] Habits, daily check-ins, history, streaks and heatmaps
-- [x] Tasks and month-view calendar
-- [x] Journal and weekly reflections
-- [x] Wellness logs and personal finance tracking
-- [x] Focus timer and progress insights
-- [x] Browser-open reminders and `.ics` calendar export
-- [x] Local storage and JSON backup/restore
-- [x] Offline-capable PWA assets and install metadata
+## v0.4.0 — Reliability and notifications (not shipped)
+- [ ] Per-entity storage and data migration from JSON snapshots, true conflict merges.
+- [ ] Push subscriptions, scheduler, notification preferences and delivery audit.
+- [ ] Comprehensive browser E2E testing, accessibility audit, iOS/Android device matrix.
+- [ ] Full account deletion and data retention controls.
+- [ ] Improved auth recovery and secure shared-device handling.
 
-## ✅ v0.2.0 — Web-first interface, local notes, and assistant foundation
+## v0.5.0 — Rich AI agent (not shipped)
+- [ ] Multi-step task planning and safer delegated tool execution with audit history and undo.
+- [ ] User-selected context retrieval and explicit record-sharing preview.
+- [ ] Personalized weekly planning, pattern detection and smart review prompts.
+- [ ] Tool-specific permissions and higher-risk action approvals.
+- [ ] Optional long-term preferences and multi-device conversation history.
 
-- [x] Responsive layouts checked at 320px, 390px, 768px and 1440px
-- [x] Dedicated Notes workspace with search, edit, pin, tags and delete confirmation
-- [x] Local Companion command panel with guarded actions and no external APIs
-- [x] Device-following theme, four accent palettes, motion and privacy-curtain preferences
-- [x] Content Security Policy, data validation and expanded regression tests
-- [x] Explicit disclosure of no login, cloud sync or LLM backend
-
-## 🔜 v0.2.1 — Reliability and usability
-
-- [ ] Add automated tests for data model, streak logic, tasks and dates
-- [ ] Versioned local-storage schema and safe backup migration strategy
-- [ ] More accessible keyboard and screen-reader interaction patterns
-- [ ] Make error handling and recovery clearer
-- [ ] Improve reminders UI, timezone handling and recurrence logic
-- [ ] Test install/offline behavior across desktop and mobile browsers
-- [ ] Add goal and habit archive (preserve history when priorities change)
-
-## v0.3.0 — Long-term data safety (proposed)
-
-- [ ] Choose the cloud-vs-local-sync architecture after privacy and cost review
-- [ ] Optional account and secure authentication (if cloud sync is pursued)
-- [ ] Encrypted transport, least-privilege access and backup/restore strategy
-- [ ] Cross-device sync and conflict resolution
-- [ ] Data export and permanent deletion flows
-- [ ] Clear data retention and privacy disclosure
-
-## v0.4.0 — Dependable accountability (proposed)
-
-- [ ] Background reminders through an appropriate notification provider
-- [ ] Personalized review prompts and adjustable notification preferences
-- [ ] Weekly summary and monthly report generation
-- [ ] Flexible recurring goals and habit schedules
-- [ ] Multi-year planning beyond 2027
-
-## v0.5.0 — Secure LLM agent (proposed)
-
-- [ ] AI-assisted goal breakdown and realistic milestone planning
-- [ ] Weekly reflection summaries and focus recommendations
-- [ ] User-consented access to selected journal and progress data
-- [ ] Provider/model configuration and cost controls
-- [ ] Explicit safeguards against oversharing private health/financial data
-- [ ] Ability to disable AI and use the full non-AI workflow
-
-## Later ideas — exploration only
-
-- Calendar integrations with explicit permissions
-- Rich visual progress reports and data portability
-- Mobile-native experience if PWA capabilities prove insufficient
-- More advanced goal dependencies and personal productivity experiments
-
-## Product principles
-
-1. **Data ownership first.** No destructive schema changes without a migration and recovery path.
-2. **Evidence over gamification.** Progress stats must reflect real logged activity.
-3. **Low-friction daily use.** The daily experience should take minutes, not hours.
-4. **No manipulative streak pressure.** Missing a day should never punish or shame a user.
-5. **Local-first by default.** External data transfers must be explicit and explainable.
-6. **Ship small iterations.** Every improvement should have a test and a changelog entry.
-
-## Issue prioritization
-
-Use GitHub issues with labels `bug`, `enhancement`, `data-safety`, `accessibility`, `documentation`, and `good-first-issue` as appropriate. Prioritize data safety defects ahead of appearance changes.
+## Future — Native clients (not shipped)
+Shared web UI packaged in Android/iOS wrappers only after secure mobile QA, background notification requirements and app-store compliance are understood.
