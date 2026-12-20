@@ -1,0 +1,30 @@
+# OS and editor state
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and temporary files
+*.log
+.tmp/
+tmp/
+node_modules/
+
+# Private user data — do not commit exports
+*backup*.json
+*export*.csv
+*reminders*.ics
+
+# Build artifacts (if introduced later)
+dist/
+build/
+coverage/

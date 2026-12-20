@@ -1,0 +1,62 @@
+# Agent working agreement — FORWARD 2027
+
+This is the **persistent handoff file** for coding assistants (ChatGPT, Claude Code, Cursor, Codex, and contributors). Read it at the beginning of each development session.
+
+## Goal
+
+Build a dependable, private, engaging personal growth companion for 2027 and beyond. The app helps users turn broad goals into planned actions, daily check-ins, monthly milestones, and honest reviews without guilt-driven engagement tricks.
+
+## Current state
+
+- Version: **v0.1.0 local-first prototype**.
+- Stack: **HTML, CSS, vanilla JavaScript**, no external dependencies or build step.
+- Runtime: static site, optionally installed as a PWA; browser `localStorage` stores user data.
+- Entry point: `index.html` → `app.css` + `app.js`.
+- Offline: `sw.js` caches app files; `manifest.webmanifest` provides metadata.
+- Release notes and scope: `CHANGELOG.md` and `ROADMAP.md`.
+- There is **no cloud sync, real background push, account system, or LLM-powered coach**.
+
+## Key technical constraints
+
+1. **Never lose user data.** Preserve backward compatibility with existing `localStorage` key `forward2027-data-v1` and `version: 1` unless implementing and testing a safe migration.
+2. **Do not silently reset or overwrite data.** Export, import, or destructive operations require explicit user choices and error handling.
+3. **Never hardcode personal data or secrets.** Only use synthetic test fixtures and never commit downloaded backups.
+4. **Preserve privacy.** Do not add third-party scripts, analytics, network uploads, health/finance integrations, or remote inference without explicit approval and documentation.
+5. **Be accurate about notifications.** Current browser reminders are best-effort while the page is open. External calendar export is a workaround, not automatic background push.
+6. **Do not claim features have shipped until implemented and verified.** Mark speculative or planned features clearly in ROADMAP.
+7. **Follow [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md) and prefer small, reversible commits** and maintain basic responsiveness, accessibility and keyboard usability.
+8. **Guard against XSS and unsafe interpolation.** The app uses templated DOM content; escape user-provided strings.
+9. **Update documentation** with each substantial feature: README, ROADMAP and CHANGELOG.
+10. **Protect offline behavior.** Test a refresh and offline load after service-worker or asset changes. Review service-worker cache naming on releases.
+
+## Current feature map
+
+- Goals / milestones / 2027 plan
+- Scheduled habits / daily logs / consistency
+- Tasks / calendar / journal / weekly reviews
+- Wellness / finances / focus timer
+- Insights / simple rule-based suggestions
+- Browser-open reminders / `.ics` export
+- JSON backup/restore / dark-light themes
+
+## Work process for each iteration
+
+1. Read `README.md`, `AGENTS.md`, `ROADMAP.md`, and the relevant code section.
+2. Identify requested behavior, relevant state fields, edge cases and potential data loss.
+3. Propose a compact implementation approach and break large features into milestones.
+4. Implement the smallest functional increment with checks and documentation.
+5. Run syntax checks, exercise the edited workflow, and verify existing data is not broken.
+6. Summarize changed files, how to run it, actual test evidence, and any limitations.
+7. Add an entry under `[Unreleased]` in `CHANGELOG.md` and update roadmap checkboxes only for verified work.
+
+## Prioritized follow-up
+
+1. Tests and data migration safeguards.
+2. Better error handling and accessibility.
+3. Reliable sync architecture and optional accounts (after privacy review).
+4. Reliable background reminders.
+5. Opt-in AI coaching, subject to privacy, consent and cost controls.
+
+## Suggested user prompt for future development
+
+> Read AGENTS.md, README.md, ROADMAP.md and CHANGELOG.md first. Help me implement [FEATURE]. Preserve existing localStorage data, avoid unnecessary dependencies, run checks, update documentation, and describe exactly what changed.

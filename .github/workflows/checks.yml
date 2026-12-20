@@ -1,0 +1,24 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Syntax and static contract checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript syntax and static tests
+        run: npm run check
+      - name: Verify PWA manifest JSON
+        run: python -m json.tool manifest.webmanifest > /dev/null
+      - name: Check last commit whitespace
+        run: git show --format= --check HEAD
