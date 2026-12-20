@@ -1,5 +1,7 @@
 # FORWARD 2027 ✳
 
+> **Live web app:** https://forward-2027.vercel.app (responsive PWA, Vercel production). The dedicated Supabase database and cloud client configuration are deployed. Email authentication redirects and a real cross-device acceptance test still need verification; the hosted LLM requires a server-side model key. Follow the [production checklist](https://github.com/AkashBommidi27/Forward-2027/issues/7) before treating sync/AI as fully verified.
+
 **Your year, intentionally.** A responsive, offline-first personal growth companion for goals, habits, notes, health, finances, productivity, and reflection.
 
 ![FORWARD desktop dashboard](docs/images/desktop.png)
