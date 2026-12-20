@@ -51,3 +51,10 @@ Format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). 
 - Storage is browser-local and not synchronized across devices.
 - Alerts are not reliable when the app is closed.
 - No remote AI model, account system, or browser end-to-end test suite yet.
+
+## [0.3.0] — Cloud/AI integration candidate (configuration pending)
+- Added Supabase Auth sign-in and sign-up interface, public-config build pipeline, per-account local caches and revision-checked multi-device sync.
+- Added RLS SQL migrations, server-side Edge Function source with verified user access, consent checks, rate limiting, and opt-in private data categories.
+- Added LLM-assisted chat replies and explicit, validated action approval instead of automatic writes.
+- Added Vercel static build configuration and GitHub Pages deployment workflow.
+- Documented infrastructure prerequisites, operational limitations, and manual security acceptance tests. Cloud and LLM service **must not be labeled live until provisioned and verified**.

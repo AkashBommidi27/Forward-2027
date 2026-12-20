@@ -11,7 +11,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 
 // Dependency-free, static contract checks. Browser end-to-end tests are planned.
 test('HTML entrypoint loads existing local assets', () => {
-  for (const file of ['app.css', 'enhancements.css', 'app.js', 'companion.js', 'icon.svg', 'manifest.webmanifest']) {
+  for (const file of ['app.css', 'enhancements.css', 'app.js', 'companion.js', 'cloud-config.js', 'cloud.js', 'icon.svg', 'manifest.webmanifest']) {
     assert.ok(existsSync(resolve(root, file)), `${file} must exist`);
     assert.ok(html.includes(`"${file}"`), `${file} must be referenced by index.html`);
   }
@@ -27,7 +27,7 @@ test('PWA manifest has a valid local start and icon', () => {
 
 test('service worker precaches the app shell', () => {
   const sw = read('sw.js');
-  for (const file of ['index.html', 'app.css', 'enhancements.css', 'app.js', 'companion.js', 'manifest.webmanifest', 'icon.svg']) {
+  for (const file of ['index.html', 'app.css', 'enhancements.css', 'app.js', 'companion.js', 'cloud-config.js', 'cloud.js', 'manifest.webmanifest', 'icon.svg']) {
     assert.ok(sw.includes(`./${file}`), `${file} must be precached`);
   }
 });
@@ -47,12 +47,14 @@ test('publication documentation and contributor guidance exist', () => {
 });
 
 
-test('privacy and assistant wiring stay locally scoped', () => {
+test('privacy and assistant wiring stay explicitly scoped', () => {
   const js = read('app.js');
   const companion = read('companion.js');
   const html = read('index.html');
   assert.match(html, /Content-Security-Policy/);
-  assert.match(html, /connect-src &#39;none&#39;|connect-src 'none'/);
+  assert.match(html, /connect-src 'self' https:\/\/\*\.supabase\.co/);
+  assert.ok(!html.includes('service_role'));
+  assert.ok(html.includes('cloud.js'));
   assert.ok(js.includes('window.ForwardAPI'));
   assert.ok(js.includes("'notes'"));
   assert.ok(companion.includes('function renderNotes()'));

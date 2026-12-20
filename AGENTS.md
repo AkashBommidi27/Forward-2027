@@ -68,3 +68,11 @@ Build a dependable, private, engaging personal growth companion for 2027 and bey
 - Preserve the localStorage key `forward2027-data-v1` and JSON restore for older backups. `notes` is an additive array field.
 - The assistant is deterministic and local. Never describe it as a hosted LLM, fully autonomous agent, or real authentication system.
 - Run `npm run check` and test the main interactions at narrow mobile/desktop viewport widths.
+
+
+## Cloud/AI integration guardrails (v0.3)
+- `cloud.js` must never silently overwrite newer remote revisions. Preserve `forward2027-cloud-revision:<userId>` and offline dirty markers. Use the `save_forward_snapshot` RPC; no client-side direct UPDATE to cloud snapshot rows.
+- Check `auth.uid()` and RLS on all persisted account data. Never add a service-role key or model API key to static web assets, `cloud-config.js`, public build variables or tests.
+- Changes to `supabase/migrations/` require migration review and cross-account access tests. An LLM may suggest, but not execute, data mutations without an explicit user approval click.
+- Keep the web experience responsive and usable offline even if Supabase is unavailable. Do not mark cloud/AI live until end-to-end account sync and Edge Function deployment are observed.
+- Update `docs/DEPLOYMENT.md`, `ROADMAP.md`, tests, and `CHANGELOG.md` for each release.

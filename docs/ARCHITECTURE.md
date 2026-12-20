@@ -1,59 +1,13 @@
-# Architecture notes
+# Architecture — FORWARD 2027
 
-## Current architecture
+## Frontend
+Vanilla HTML, CSS and JavaScript PWA. Core local app in `app.js`, notes/offline assistant in `companion.js`, opt-in account bridge in `cloud.js`. `index.html` loads the Supabase browser SDK via its documented CDN interface, while `cloud-config.js` contains **only** public project settings. The build script generates that file from build-time public variables and outputs `dist/`.
 
-FORWARD is a static, client-side application. It does not use a backend, database server, authentication provider or model API.
+## Data
+Guest data and per-account cached copies live in browser `localStorage` (not encrypted). Authenticated cloud data uses one JSONB snapshot per Supabase `auth.users.id`. RLS restricts reads; writes go through `save_forward_snapshot` (atomic revision CAS). Polling/foreground refresh propagate other-device changes. Offline pending changes are tracked and held for manual conflict resolution rather than overwriting newer data.
 
-```text
-Browser
-  ├── index.html     app shell and navigation mount points
-  ├── app.css        responsive design and component styles
-  ├── app.js         data, state, templates, event handlers, timers
-  ├── localStorage   versioned user records on this origin/device
-  └── service worker cache (HTTPS/localhost)
-       └── static assets for offline repeat visits
-```
+## AI
+A Supabase Edge Function holds the model API secret, verifies Supabase JWTs, reads the user's data with RLS, applies per-category privacy consent, invokes OpenAI Chat Completions with JSON output and validates proposed operations. The browser never automatically executes these proposals; the user approves and the existing transaction bridge validates again.
 
-## Files
-
-- `app.js` — application state, initial sample plan (not fake progress), record operations, screens, and keyboard/click/form handlers.
-- `app.css` — themes, layout, widgets, responsive styling.
-- `index.html` — app shell.
-- `manifest.webmanifest` — install metadata.
-- `sw.js` — cache-first static asset handling.
-
-## Data model
-
-Data is serialized to browser `localStorage` at `forward2027-data-v1` with a top-level `version` number. Key collections include:
-
-- `profile`, `goals`, `milestones`, `habits`, `checkins`, `tasks`
-- `journal`, `reviews`, `transactions`, `reminders`, `focusSessions`
-
-The app currently uses **schema version 1**. There is no remote migration pipeline, cross-device sync, conflict resolution, or automatic backup. Users should export backups before upgrades that affect data shape.
-
-## Reminders
-
-`app.js` polls for due reminders while the page is running and optionally emits browser notifications with permission. Background reliability is not guaranteed. The `.ics` export lets users transfer reminders into a third-party calendar, which handles its own alert delivery.
-
-## Security and privacy considerations
-
-- No network calls are required for the app itself.
-- Data stays on this device and origin until exported by the user; exported JSON/CSV files are unencrypted and may contain private information.
-- Test with synthetic records only.
-- Escape user-controlled strings before displaying them as HTML.
-- Do not confuse browser-local storage with a durable encrypted database.
-- Static hosting may still involve the host's access logs.
-
-## Next architectural decision
-
-If multi-device continuity becomes a top priority, first evaluate privacy, threat model, authentication, authorization, migration, data deletion, encryption and cost before selecting a backend. Keep local export/restore available as an escape hatch.
-
-
-## v0.2.0 modules
-- `enhancements.css`: fluid viewport handling, notes, chat panel, accent palettes and privacy curtains.
-- `companion.js`: searchable notes workspace and deterministic command assistant.
-- `window.ForwardAPI` in `app.js`: snapshot, navigation and whitelisted validated mutations.
-- `notes[]` is an additive field in the existing v1 local-storage schema; previous JSON backups still restore.
-- A page-local CSP denies external network connections and third-party script sources.
-
-Future authentication, LLM access and native wrapper plans are documented in `AI_AGENT_DESIGN.md` and `MOBILE_STRATEGY.md`.
+## Threats and migration
+Avoid cross-account cache leaks; never store secrets in a browser; prevent stale revision overwrites; treat notes as prompt-injection sources; rate-limit model requests. JSON snapshot is an MVP tradeoff. Future per-record tables, encrypted device secrets, granular retention/deletion, and proactive notifications are planned.

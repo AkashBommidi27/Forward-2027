@@ -19,9 +19,44 @@ function renderNotes(){const all=notes(),items=all.filter(n=>(n.title+' '+n.body
 }
 function openNoteEditor(id){const n=id?notes().find(x=>x.id===id):null;editingId=n?.id||null;const modal=$('#companion-modal');const form=$('#note-editor');form.reset();form.elements.title.value=n?.title||'';form.elements.body.value=n?.body||'';form.elements.tags.value=n?.tags||'';$('#note-editor-title').textContent=n?'Edit note':'Create a note';modal.hidden=false;document.body.classList.add('companion-modal-open');form.elements.title.focus();}
 function closeNoteEditor(){const m=$('#companion-modal');if(m)m.hidden=true;document.body.classList.remove('companion-modal-open');editingId=null;}
-function addMessage(role,text){chat.push({role,text});if(chat.length>50)chat.splice(1,chat.length-50);drawChat();}
-function drawChat(){const target=$('#companion-messages');if(!target)return;target.replaceChildren();chat.forEach(m=>{const div=document.createElement('div');div.className='chat-bubble '+m.role;div.textContent=m.text;target.append(div)});target.scrollTop=target.scrollHeight;}
-function openChat(){chatOpen=true;$('#companion-panel').hidden=false;$('#companion-backdrop').hidden=false;$('#open-agent')?.setAttribute('aria-expanded','true');drawChat();$('#companion-prompt').focus();}
+function addMessage(role,text,proposal){chat.push({role,text,proposal:proposal||null});if(chat.length>50)chat.splice(1,chat.length-50);drawChat();}
+function drawChat(){
+ const target=$('#companion-messages');if(!target)return;target.replaceChildren();
+ chat.forEach((m,index)=>{
+  const div=document.createElement('div');div.className='chat-bubble '+m.role;
+  const text=document.createElement('div');text.textContent=m.text;div.append(text);
+  if(m.proposal){
+   const box=document.createElement('div');box.className='agent-proposal';
+   const summary=document.createElement('p');summary.textContent='Suggested app action: '+m.proposal.action+' — '+JSON.stringify(m.proposal.payload).slice(0,270);box.append(summary);
+   if(!m.decision){const approve=document.createElement('button');approve.className='btn btn-primary btn-small';approve.type='button';approve.textContent='Approve action';approve.dataset.agentDecision='approve';approve.dataset.messageIndex=String(index);
+    const reject=document.createElement('button');reject.className='btn btn-outline btn-small';reject.type='button';reject.textContent='Dismiss';reject.dataset.agentDecision='dismiss';reject.dataset.messageIndex=String(index);box.append(approve,reject);
+   }else{const stat=document.createElement('small');stat.textContent=m.decision;box.append(stat);}
+   div.append(box);
+  }
+  target.append(div);
+ });target.scrollTop=target.scrollHeight;
+}
+async function respondToPrompt(q){
+ addMessage('user',q);
+ const cloud=window.ForwardCloud;
+ if(!cloud?.signedIn()||!cloud.enabled()||!state().profile.allowAi||q.startsWith('/local ')){
+   addMessage('assistant',execute(q.startsWith('/local ')?q.slice(7):q));return;
+ }
+ addMessage('assistant','Thinking about your request securely…');
+ const waiting=chat.at(-1);
+ try{const result=await cloud.askAgent(q);waiting.text=result.answer;waiting.proposal=result.proposal;}
+ catch(err){waiting.text='The cloud AI could not respond: '+String(err.message||err)+' Use /local before a command to use the offline assistant.';}
+ drawChat();
+}
+function decideAgentAction(index,choice){
+ const msg=chat[index];if(!msg?.proposal||msg.decision)return;
+ if(choice==='dismiss'){msg.decision='Dismissed — no changes made.';drawChat();return;}
+ if(!window.ForwardCloud?.signedIn()){msg.decision='Sign in before applying actions.';drawChat();return;}
+ try{const {action,payload}=msg.proposal;const result=api.transact(action,payload);api.recordAgentAction?.(action,'approved');msg.decision='Applied: '+result;}
+ catch(e){msg.decision='Could not apply: '+String(e.message||e);}
+ drawChat();
+}
+function openChat(){const mode=$('#assistant-mode');if(mode)mode.textContent=window.ForwardCloud?.signedIn()&&window.ForwardCloud?.enabled()?'✦ PRIVATE AI + LOCAL COMMANDS':'✦ OFFLINE COMPANION';chatOpen=true;$('#companion-panel').hidden=false;$('#companion-backdrop').hidden=false;$('#open-agent')?.setAttribute('aria-expanded','true');drawChat();$('#companion-prompt').focus();}
 function closeChat(){chatOpen=false;$('#companion-panel').hidden=true;$('#companion-backdrop').hidden=true;$('#open-agent')?.setAttribute('aria-expanded','false');}
 function dateOffset(n){const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function findMatch(items,query,field='title'){
@@ -76,23 +111,24 @@ function execute(text){const input=text.trim();const q=input.toLowerCase();const
 function onRender(page){
  if(page==='settings'&&!$('#companion-preferences')){
  const section=document.createElement('section');section.id='companion-preferences';section.className='panel companion-preferences';const p=state().profile;
- section.innerHTML=`<div class="panel-head"><div><div class="panel-title">Appearance, accessibility & privacy</div><div class="panel-sub">Personal preferences are stored on this device; this is not a cloud account.</div></div></div><form id="companion-preferences-form"><div class="field"><label for="accent-palette">Accent color</label><div class="palette-options">${palettes.map(([id,name,emoji])=>`<label class="palette-choice ${p.accent===id?'chosen':''}"><input type="radio" name="accent" value="${id}" ${(!p.accent&&id==='sage')||p.accent===id?'checked':''}><span class="palette-sample palette-${id}"></span><span>${emoji} ${name}</span></label>`).join('')}</div></div><label class="pref-check"><input type="checkbox" name="privacyMode" ${p.privacyMode?'checked':''}><span><strong>Privacy curtain</strong><small>Blur notes, journal and financial content on screen (not encryption).</small></span></label><label class="pref-check"><input type="checkbox" name="reduceMotion" ${p.reduceMotion?'checked':''}><span><strong>Reduce animation</strong><small>Keep the interface calm even without the system setting.</small></span></label><button class="btn btn-primary" type="submit">Save appearance & privacy</button></form><div class="security-summary"><strong>Account & security status</strong><p>No account login or cloud sync in this version. Data lives in your browser, is not encrypted at rest, and can be lost if site storage is cleared. Export backups regularly and do not store passwords or secret keys here. A future signed-in account will require server-side authentication, encrypted transport, access controls and a database.</p></div></section>`;
+ section.innerHTML=`<div class="panel-head"><div><div class="panel-title">Appearance, accessibility & privacy</div><div class="panel-sub">Preferences sync to your account when cloud sync is enabled.</div></div></div><form id="companion-preferences-form"><div class="field"><label for="accent-palette">Accent color</label><div class="palette-options">${palettes.map(([id,name,emoji])=>`<label class="palette-choice ${p.accent===id?'chosen':''}"><input type="radio" name="accent" value="${id}" ${(!p.accent&&id==='sage')||p.accent===id?'checked':''}><span class="palette-sample palette-${id}"></span><span>${emoji} ${name}</span></label>`).join('')}</div></div><label class="pref-check"><input type="checkbox" name="privacyMode" ${p.privacyMode?'checked':''}><span><strong>Privacy curtain</strong><small>Blur notes, journal and financial content on screen (not encryption).</small></span></label><label class="pref-check"><input type="checkbox" name="reduceMotion" ${p.reduceMotion?'checked':''}><span><strong>Reduce animation</strong><small>Keep the interface calm even without the system setting.</small></span></label><button class="btn btn-primary" type="submit">Save appearance & privacy</button></form><div class="security-summary"><strong>Account & security status</strong><p>When configured, cloud sync uses signed-in accounts and database row-level security. Device caches are not encrypted. Export backups regularly and do not save passwords or API keys in notes. See Accounts & cross-device sync below for current status.</p></div></section>`;
  const host=$('#main .section-grid'); if(host)host.insertAdjacentElement('afterend',section);else $('#main').append(section);
  }
  if(page==='overview'&&!$('#companion-overview')){const card=document.createElement('div');card.id='companion-overview';card.className='companion-nudge';card.innerHTML='<div><span class="companion-eyebrow">✦ YOUR LOCAL COMPANION</span><strong>Tell FORWARD what you need.</strong><p>Ask for your day, create tasks and notes, search your progress, or jump between sections.</p></div><button class="btn btn-outline" data-companion="open-chat">Ask FORWARD ↗</button>';$('#main .hero')?.insertAdjacentElement('afterend',card)}
 }
 function attach(){
  const editor=document.createElement('div');editor.id='companion-modal';editor.className='companion-modal-layer';editor.hidden=true;
- editor.innerHTML='<div class="companion-modal-scrim" data-companion="close-note"></div><div class="companion-note-dialog" role="dialog" aria-modal="true" aria-labelledby="note-editor-title"><div class="companion-dialog-top"><div><span class="page-kicker">PERSONAL KNOWLEDGE</span><h2 id="note-editor-title">Create a note</h2></div><button type="button" class="icon-button" data-companion="close-note" aria-label="Close note editor">✕</button></div><form id="note-editor"><div class="field"><label for="note-title">Title</label><input class="input" name="title" id="note-title" maxlength="120" required placeholder="A thought worth keeping"></div><div class="field"><label for="note-body">Content</label><textarea class="textarea" name="body" id="note-body" rows="10" maxlength="10000" placeholder="Write freely. This stays on your device."></textarea></div><div class="field"><label for="note-tags">Tags (comma-separated)</label><input class="input" name="tags" id="note-tags" maxlength="150" placeholder="work, ideas, engineering"></div><div class="companion-dialog-actions"><button type="button" class="btn btn-outline" data-companion="close-note">Cancel</button><button type="submit" class="btn btn-primary">Save note</button></div></form></div>';
+ editor.innerHTML='<div class="companion-modal-scrim" data-companion="close-note"></div><div class="companion-note-dialog" role="dialog" aria-modal="true" aria-labelledby="note-editor-title"><div class="companion-dialog-top"><div><span class="page-kicker">PERSONAL KNOWLEDGE</span><h2 id="note-editor-title">Create a note</h2></div><button type="button" class="icon-button" data-companion="close-note" aria-label="Close note editor">✕</button></div><form id="note-editor"><div class="field"><label for="note-title">Title</label><input class="input" name="title" id="note-title" maxlength="120" required placeholder="A thought worth keeping"></div><div class="field"><label for="note-body">Content</label><textarea class="textarea" name="body" id="note-body" rows="10" maxlength="10000" placeholder="Write freely. Syncs when signed in and connected."></textarea></div><div class="field"><label for="note-tags">Tags (comma-separated)</label><input class="input" name="tags" id="note-tags" maxlength="150" placeholder="work, ideas, engineering"></div><div class="companion-dialog-actions"><button type="button" class="btn btn-outline" data-companion="close-note">Cancel</button><button type="submit" class="btn btn-primary">Save note</button></div></form></div>';
  document.body.append(editor);
  const backdrop=document.createElement('div');backdrop.id='companion-backdrop';backdrop.className='companion-backdrop';backdrop.hidden=true;document.body.append(backdrop);
  const panel=document.createElement('aside');panel.id='companion-panel';panel.className='companion-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','FORWARD local assistant');
- panel.innerHTML='<div class="companion-chat-head"><div><span class="companion-eyebrow">✦ OFFLINE COMPANION</span><h2>Ask FORWARD</h2><p>Your data stays on this device. Commands, not a connected LLM.</p></div><button class="icon-button" type="button" data-companion="close-chat" aria-label="Close assistant">✕</button></div><div id="companion-messages" class="companion-messages" role="log" aria-live="polite"></div><div class="companion-shortcuts"><button type="button" data-prompt="today">Today</button><button type="button" data-prompt="show goals">My goals</button><button type="button" data-prompt="show tasks">My tasks</button><button type="button" data-prompt="help">Commands</button></div><form id="companion-chat-form" class="companion-chat-form"><label class="visually-hidden" for="companion-prompt">Ask FORWARD a question or command</label><input id="companion-prompt" class="input" autocomplete="off" maxlength="1000" placeholder="Ask or give a command..." required><button class="btn btn-primary" type="submit" aria-label="Send message">Send</button></form>';
+ panel.innerHTML='<div class="companion-chat-head"><div><span class="companion-eyebrow" id="assistant-mode">✦ OFFLINE COMPANION</span><h2>Ask FORWARD</h2><p>Local commands are available. Sign in and opt in to AI for conversational help.</p></div><button class="icon-button" type="button" data-companion="close-chat" aria-label="Close assistant">✕</button></div><div id="companion-messages" class="companion-messages" role="log" aria-live="polite"></div><div class="companion-shortcuts"><button type="button" data-prompt="today">Today</button><button type="button" data-prompt="show goals">My goals</button><button type="button" data-prompt="show tasks">My tasks</button><button type="button" data-prompt="help">Commands</button></div><form id="companion-chat-form" class="companion-chat-form"><label class="visually-hidden" for="companion-prompt">Ask FORWARD a question or command</label><input id="companion-prompt" class="input" autocomplete="off" maxlength="1000" placeholder="Ask or give a command..." required><button class="btn btn-primary" type="submit" aria-label="Send message">Send</button></form>';
  document.body.append(panel);
  document.addEventListener('click',e=>{
   const trigger=e.target.closest('[data-companion]');
   if(trigger){e.preventDefault();const action=trigger.dataset.companion,id=trigger.dataset.id;if(action==='new-note')openNoteEditor();else if(action==='edit-note')openNoteEditor(id);else if(action==='close-note')closeNoteEditor();else if(action==='pin-note')api.transact('note.pin',{id});else if(action==='delete-note'){const n=notes().find(n=>n.id===id);if(n&&confirm(`Delete “${n.title}”? This can only be recovered from a backup.`))api.transact('note.delete',{id});}else if(action==='open-chat')openChat();else if(action==='close-chat')closeChat();return;}
-  const p=e.target.closest('[data-prompt]');if(p){e.preventDefault();const q=p.dataset.prompt;addMessage('user',q);addMessage('assistant',execute(q));}
+  const choice=e.target.closest('[data-agent-decision]');if(choice){e.preventDefault();decideAgentAction(Number(choice.dataset.messageIndex),choice.dataset.agentDecision);return;}
+  const p=e.target.closest('[data-prompt]');if(p){e.preventDefault();const q=p.dataset.prompt;void respondToPrompt(q);}
  });
  $('#open-agent')?.addEventListener('click',openChat);
  $('#companion-backdrop').addEventListener('click',closeChat);
@@ -101,7 +137,7 @@ function attach(){
  document.addEventListener('submit',e=>{
  if(e.target.id==='note-editor'){e.preventDefault();const f=new FormData(e.target);try{api.transact(editingId?'note.update':'note.create',{id:editingId,title:f.get('title'),body:f.get('body'),tags:f.get('tags')});closeNoteEditor();}catch(err){alert(err.message);}return;}
  if(e.target.id==='companion-preferences-form'){e.preventDefault();const f=new FormData(e.target);api.transact('profile.update',{accent:f.get('accent')||'sage',privacyMode:f.has('privacyMode'),reduceMotion:f.has('reduceMotion')});return;}
- if(e.target.id==='companion-chat-form'){e.preventDefault();const field=$('#companion-prompt');const q=field.value.trim();if(!q)return;field.value='';addMessage('user',q);addMessage('assistant',execute(q));}
+ if(e.target.id==='companion-chat-form'){e.preventDefault();const field=$('#companion-prompt');const q=field.value.trim();if(!q)return;field.value='';void respondToPrompt(q);}
  });
  window.ForwardCompanion.onRender(location.hash.slice(1)||'overview');
 }
