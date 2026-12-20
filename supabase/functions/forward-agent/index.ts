@@ -3,7 +3,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const BASE_ORIGINS = ['https://akashbommidi27.github.io', 'http://localhost:8000', 'http://127.0.0.1:8000'];
+const BASE_ORIGINS = ['https://forward-2027.vercel.app', 'https://forward-2027-akashbommidi1-2612.vercel.app', 'https://akashbommidi27.github.io', 'http://localhost:8000', 'http://127.0.0.1:8000'];
 const MAX_REPLY = 4000;
 const limit = (x: unknown, n = 250) => String(x ?? '').slice(0, n);
 const array = (x: unknown) => Array.isArray(x) ? x : [];
