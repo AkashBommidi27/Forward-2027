@@ -17,7 +17,16 @@ This document distinguishes **implemented functionality** from **proposed work**
 - [x] Local storage and JSON backup/restore
 - [x] Offline-capable PWA assets and install metadata
 
-## 🔜 v0.2.0 — Reliability and usability
+## ✅ v0.2.0 — Web-first interface, local notes, and assistant foundation
+
+- [x] Responsive layouts checked at 320px, 390px, 768px and 1440px
+- [x] Dedicated Notes workspace with search, edit, pin, tags and delete confirmation
+- [x] Local Companion command panel with guarded actions and no external APIs
+- [x] Device-following theme, four accent palettes, motion and privacy-curtain preferences
+- [x] Content Security Policy, data validation and expanded regression tests
+- [x] Explicit disclosure of no login, cloud sync or LLM backend
+
+## 🔜 v0.2.1 — Reliability and usability
 
 - [ ] Add automated tests for data model, streak logic, tasks and dates
 - [ ] Versioned local-storage schema and safe backup migration strategy
@@ -44,7 +53,7 @@ This document distinguishes **implemented functionality** from **proposed work**
 - [ ] Flexible recurring goals and habit schedules
 - [ ] Multi-year planning beyond 2027
 
-## v0.5.0 — Optional AI companion (proposed)
+## v0.5.0 — Secure LLM agent (proposed)
 
 - [ ] AI-assisted goal breakdown and realistic milestone planning
 - [ ] Weekly reflection summaries and focus recommendations

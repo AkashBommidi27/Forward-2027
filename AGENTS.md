@@ -60,3 +60,12 @@ Build a dependable, private, engaging personal growth companion for 2027 and bey
 ## Suggested user prompt for future development
 
 > Read AGENTS.md, README.md, ROADMAP.md and CHANGELOG.md first. Help me implement [FEATURE]. Preserve existing localStorage data, avoid unnecessary dependencies, run checks, update documentation, and describe exactly what changed.
+
+
+## v0.2.0 integration contract
+- `companion.js` owns the Notes page, local command panel and extra preferences. Core `app.js` exposes `window.ForwardAPI` with a read-only snapshot and validated actions. Keep its operations narrow; never let prompt text become executable JavaScript.
+- `enhancements.css` owns responsive styles and palette overrides. Do not break viewport widths below 390px.
+- Preserve the localStorage key `forward2027-data-v1` and JSON restore for older backups. `notes` is an additive array field.
+- The assistant is deterministic and local. Never describe it as a hosted LLM, fully autonomous agent, or real authentication system.
+- Run `npm run check` and test the main interactions at narrow mobile/desktop viewport widths.
+

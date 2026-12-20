@@ -2,32 +2,55 @@
 
 **Your year, intentionally.** An offline-first personal growth companion for turning long-term ambitions into daily action.
 
-![FORWARD 2027 dashboard illustration](docs/images/desktop.svg)
+![FORWARD 2027 desktop dashboard](docs/images/desktop.png)
 
 FORWARD brings your **goals, habits, planner, journal, wellness, finances, focus sessions and progress reviews** into one place. It starts with a guided 2027 roadmap across eight areas of life and lets you customize the plan as you go.
 
-> **Project status:** Working prototype (v0.1.0). Local-first, dependency-free, and actively evolving. See [ROADMAP.md](ROADMAP.md) for what is *planned*, not yet shipped.
+> **Project status:** Iterating on the local-first web app (v0.2.0). Local-first, dependency-free, and actively evolving. See [ROADMAP.md](ROADMAP.md) for what is *planned*, not yet shipped.
 
 ## What works today
+
+**Web-first:** Responsive across desktop, tablet, and phone widths. On supported browsers, install the HTTPS-hosted Progressive Web App (PWA) to your home screen. A separate native Android/iOS build is not shipped yet.
 
 | Area | Capabilities |
 | --- | --- |
 | **Goals & milestones** | Eight growth areas, editable targets, milestone tracking, monthly 2027 roadmap |
 | **Habits** | Daily check-ins, scheduled routines, streaks, consistency statistics, 28-day heatmap |
 | **Tasks & calendar** | Create and complete tasks, view the month, navigate individual dates |
-| **Reflection** | Journal entries, searchable notes, weekly reviews |
+| **Reflection** | Daily journal, weekly reviews, and a separate searchable, tagged, pinnable Notes workspace |
 | **Wellness** | Record sleep, mood, energy, water, and steps |
 | **Finances** | Manually log income, expenses, savings allocations; export CSV |
 | **Deep work** | Focus timer and completed-session history |
 | **Insights** | Progress visualizations based on your own entries |
 | **Reminders** | In-browser notifications **while the app is open**; export `.ics` calendar events for external alerts |
-| **Personalization** | Dark/light appearance, north-star statement, editable focus, settings |
+| **Personalization** | Dark/light/system themes, four accent palettes, local profile, north-star statement, motion and privacy curtain preferences |
+| **Local Companion** | Offline command assistant: summarize saved progress, create notes/tasks/reminders, check habits, log journal/wellness/transactions, find entries, and navigate screens |
 | **Data ownership** | Local browser storage; full JSON export and restore |
 | **Offline** | Installable PWA on supported browsers when hosted via HTTPS; service-worker cached app shell |
 
+### Local Companion (not yet a cloud AI agent)
+
+Open **Ask FORWARD** (or press `Ctrl/⌘ + K`) and try:
+
+```text
+today
+show goals
+add task Review production architecture tomorrow
+add note Startup idea: Research user needs
+find deployment
+complete task architecture
+check habit reading
+remind me at 14:00 to take a break
+log expense ₹250 for Groceries
+log sleep 8 hours
+open notes
+```
+
+This is a deterministic **local command assistant**, not an LLM. It handles a defined set of actions and will decline commands it cannot reliably interpret. It reads your local data within the app, and writes only through a restricted action API. Richer conversational tool calling, approvals, and cloud sync will require a secure backend; see [Agent architecture](docs/AI_AGENT_DESIGN.md).
+
 ### Mobile preview
 
-<img src="docs/images/mobile.svg" alt="FORWARD 2027 mobile dashboard illustration" width="340" />
+<img src="docs/images/mobile.png" alt="FORWARD 2027 mobile view" width="340" />
 
 ## Quick start
 
@@ -68,14 +91,18 @@ This release uses **vanilla HTML, CSS, and JavaScript**. No backend or third-par
 ```text
 forward-2027/
 ├── index.html                 # App shell
-├── app.css                    # Design system and responsive styles
+├── app.css                    # Base design system and responsive styles
+├── enhancements.css           # Responsive, accents, notes and companion surfaces
+├── companion.js               # Notes UI and local command assistant
 ├── app.js                     # State, storage, screens, and interactions
 ├── sw.js                      # Service worker for offline app shell
 ├── manifest.webmanifest       # PWA metadata
 ├── icon.svg                   # App icon
 ├── docs/
-│   ├── images/               # Desktop/mobile preview illustrations
+│   ├── images/               # Desktop/mobile screenshots
 │   └── ARCHITECTURE.md        # Technical notes and data model
+├── docs/AI_AGENT_DESIGN.md    # Secure future agent architecture
+├── docs/MOBILE_STRATEGY.md    # PWA to mobile roadmap
 ├── docs/DECISIONS.md           # Architecture decision log
 ├── tests/                     # Dependency-free Node static smoke tests
 ├── .github/                   # Issue/PR templates and checks
@@ -94,7 +121,10 @@ For implementation details and limitations, read [Architecture](docs/ARCHITECTUR
 - **Local-only data:** Entries are stored using browser `localStorage` on the current origin/device. There is **no cloud sync, account system, or remote database**. Clearing browser/site data can delete your progress.
 - **Backups:** JSON export/restore is the supported way to move or recover data. Backups can contain deeply personal information—store them securely and do not commit them to Git.
 - **Notifications:** Browser alerts are best effort while the page is open. They are **not** reliable background push notifications. For alerts when the app is closed, export your reminders as `.ics` and import them into a calendar service with its own notification settings.
-- **AI:** The app includes a simple, rule-based suggestion feature, **not** a connected LLM assistant. A privacy-conscious AI coach is a future possibility.
+- **Assistant:** The app includes a local command assistant with defined read/write actions, **not** an LLM. It does not contact an AI provider; a permission-aware AI agent is a future possibility.
+- **Accounts:** Profile, appearance and privacy settings are local preferences, **not** a login system.
+- **Privacy curtain:** A cosmetic on-screen blur, **not** encryption or protection against someone who can inspect the browser.
+- **Security:** A restrictive Content Security Policy blocks outbound API connections and third-party scripts in this static release. Browser localStorage is not encrypted at rest. For sensitive records, prefer trusted devices and frequent backups.
 - **Wellness and finance:** Logs are self-reported, not connected to clinical providers or bank accounts. This app does not provide medical or financial advice.
 - **Date scope:** The seeded roadmap is specifically for **2027**. Multi-year support is on the roadmap.
 
@@ -112,7 +142,7 @@ These checks validate syntax and static application contracts; browser end-to-en
 
 ## Roadmap and collaboration
 
-The next priorities are secure long-term persistence, testing, safer data migrations, reliable reminders, and—eventually—an optional AI accountability layer. See [ROADMAP.md](ROADMAP.md) for release-oriented milestones.
+The next priorities are comprehensive browser tests, safer data migrations, secure authentication and sync, reliable background notifications, and then an optional LLM agent with scoped tool access. See [ROADMAP.md](ROADMAP.md) for release-oriented milestones.
 
 - For proposed changes or bugs, open a GitHub issue using the included templates.
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
