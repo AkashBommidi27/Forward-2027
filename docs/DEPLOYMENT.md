@@ -7,7 +7,7 @@
 1. A Supabase project, its **project URL** and **publishable API key** (both safe for the frontend).
 2. The migration at `supabase/migrations/20261221000100_forward_cloud.sql` applied to that project.
 3. The `forward-agent` Edge Function deployed to that project.
-4. A **server-side** `OPENROUTER_API_KEY` Supabase Edge Function secret and optional `OPENROUTER_MODEL` (default `z-ai/glm-5.3:free`). Only models ending in `:free` or `openrouter/free` are accepted. Free usage is rate limited and provider availability can change. **Never** expose this key in browser JavaScript or GitHub.
+4. A **server-side** `OPENROUTER_API_KEY` Supabase Edge Function secret and optional `OPENROUTER_MODEL` (default `openrouter/free`). Only models ending in `:free` or `openrouter/free` are accepted. Free usage is rate limited and provider availability can change. **Never** expose this key in browser JavaScript or GitHub.
 5. An HTTPS deployment (Vercel is the supported production host) with public build variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
 6. Correct authentication redirect URLs and Edge Function allowed origins. Once deployed, complete a real two-device sync test.
 
@@ -36,7 +36,7 @@ supabase functions deploy forward-agent --project-ref YOUR_SUPABASE_PROJECT_REF
 In **Supabase Edge Functions → Secrets**, set these server-side values (values are **not** checked into Git):
 
 - `OPENROUTER_API_KEY` — create a key at https://openrouter.ai/settings/keys and save it only in Supabase Edge Function secrets.
-- `OPENROUTER_MODEL` — optional, defaults to `z-ai/glm-5.3:free`. You can use `openrouter/free` to route to another free model.
+- `OPENROUTER_MODEL` — optional, defaults to `openrouter/free`. An explicitly configured `:free` model receives a free-router fallback; no paid models are used.
 - `ALLOWED_ORIGINS` — comma-separated HTTPS origins, e.g. the canonical Vercel project URL (and optionally your own future domain).
 - `SUPABASE_PUBLISHABLE_KEY` — the project's public publishable key **if the function environment does not provide a compatible key automatically**. The endpoint validates each caller's Supabase access token with Auth and reads through RLS. Never use a service-role key here.
 

@@ -11,7 +11,7 @@ function harness(legacy){
  const window={addEventListener(){},dispatchEvent(){},scrollTo(){}};
  const context={document,window,location:{hash:'',protocol:'http:'},navigator:{},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},Date,Intl,URL,structuredClone,crypto:globalThis.crypto,CustomEvent:class{},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},confirm:()=>true,console};
  // Execute the real application functions while leaving browser-only startup to device smoke tests.
- const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink};})();');
+ const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,chooseDesign};})();');
  assert.notEqual(code,source,'test hook insertion must match app startup');
  vm.runInNewContext(code,context);
  return {api:window.ForwardAPI, f:window.test, store, elements};
@@ -65,4 +65,11 @@ test('notification system and mobile install remain explicit about app-closed li
  assert.match(source,/setTimeout\(stopRing,15000\)/);
  assert.match(source,/controllerchange/);
  assert.match(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/notificationclick/);
+});
+
+test('Editorial is an additive local preference and renders agenda without hero',()=>{
+ const h=harness();const before=JSON.stringify(h.api.snapshot());
+ const html=h.f.renderEditorialOverview();assert.match(html,/Agenda/);assert.match(html,/My Space/);assert.doesNotMatch(html,/class="hero"/);
+ h.f.chooseDesign('editorial');assert.equal(h.store.get('forward2027-design-v1'),'editorial');assert.equal(JSON.stringify(h.api.snapshot()),before);
+ h.f.chooseDesign('classic');assert.equal(h.store.get('forward2027-design-v1'),'classic');assert.equal(JSON.stringify(h.api.snapshot()),before);
 });

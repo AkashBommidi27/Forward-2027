@@ -8,9 +8,9 @@
 
 > **Release:** v0.3.x integration deployed, **not yet production-accepted**. Local features work; cloud/AI infrastructure exists, but real sign-in, data sync and inference must pass the checklist before claims of end-to-end operation. See [Deployment](docs/DEPLOYMENT.md).
 
-## Visual design — Quiet Momentum
+## Visual design — Classic and Editorial
 
-The default interface combines precise workspace navigation, calm low-noise surfaces and selective expressive progress colors. The standalone `design-system.css` is loaded after legacy styles; it defines **light/dark themes**, accessible contrast, consistent control/card spacing, a system font stack (no external font calls) and mobile adjustments down to 320px. Existing sage/ocean/violet/sunset accent preferences continue to work. Read [the design contract](docs/DESIGN_SYSTEM.md) before adjusting UI tokens.
+The default interface combines precise workspace navigation, calm low-noise surfaces and selective expressive progress colors. The standalone `design-system.css` is loaded after legacy styles; it defines **light/dark themes**, accessible contrast, consistent control/card spacing, a system font stack (no external font calls) and mobile adjustments down to 320px. Existing sage/ocean/violet/sunset accent preferences continue to work. Choose **Editorial** in Settings → Workspace design (or open `/?design=editorial`) for a warm, compact agenda and list-based workspace. Classic remains selectable; both use the same records. The design choice is device-local. Read [the design contract](docs/DESIGN_SYSTEM.md) before adjusting UI tokens.
 
 ## App features
 
@@ -62,7 +62,7 @@ When cloud variables are absent, `npm run build` intentionally creates a **local
 Read **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for the full checklist:
 
 1. Provision Supabase Auth/PostgreSQL, apply [migration](supabase/migrations/20261221000100_forward_cloud.sql).
-2. Deploy [forward-agent Edge Function](supabase/functions/forward-agent/index.ts); configure server-only `OPENROUTER_API_KEY`, optional `OPENROUTER_MODEL` (defaults to free GLM 5.3), and allowed origins.
+2. Deploy [forward-agent Edge Function](supabase/functions/forward-agent/index.ts); configure server-only `OPENROUTER_API_KEY`, optional `OPENROUTER_MODEL` (defaults to the dynamic free router, `openrouter/free`), and allowed origins.
 3. Deploy web frontend to **Vercel** with public `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` build variables. This repository does **not** publish to GitHub Pages.
 4. Test same-account sync, account isolation, AI consent, approval-only mutations and mobile installation on real devices.
 

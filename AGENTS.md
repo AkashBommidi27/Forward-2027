@@ -93,3 +93,7 @@ Build a dependable, private, engaging personal growth companion for 2027 and bey
 - Keep workspace data outside LLM context unless separately consented and reviewed. The existing snapshot sync handles the new field; no database schema migration is required.
 - Reminders now allow any valid calendar date and recur until paused/deleted. System notification delivery uses service worker registration when available. Chime/ring only while open after user-enabled audio; never claim guaranteed device sound, app-closed push or native exact alarms.
 - Keep the canonical PWA URL; updates must not forcibly refresh unsaved edits. Real Android acceptance remains a separate requirement.
+
+## Editorial alternative and assistant modes
+- Keep `editorial.css` scoped to its own design attribute and preserve Classic. Device-local design selection must never mutate account data.
+- Cloud AI defaults to the OpenRouter free router; configured free models may fall back only to that router. Local mode is explicit and deterministic; do not present it as hosted inference.
