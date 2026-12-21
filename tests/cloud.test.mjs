@@ -54,3 +54,11 @@ test('OpenRouter free model guard prevents accidental paid inference',()=>{
  assert.match(edge,/Only OpenRouter free models are supported/);
  assert.doesNotMatch(edge,/api\.openai\.com/);
 });
+
+
+test('hosted AI system prompt closes before model fetch',()=>{
+ const edge=read('supabase/functions/forward-agent/index.ts');
+ const line=edge.split('\n').find(s=>s.includes('const instructions ='));
+ assert.ok(line?.trimEnd().endsWith('`;' ),'system instructions template literal must be complete');
+ assert.equal((edge.match(/const upstream=await fetch/g)||[]).length,1,'exactly one model fetch should exist');
+});
