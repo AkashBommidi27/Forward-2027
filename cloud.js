@@ -121,7 +121,7 @@ function panel(){
 function refreshPanel(){
  if(location.hash!=='#settings')return;
  const main=$('#main');if(!main)return;
- $('#cloud-account')?.remove();const firstGrid=main.querySelector('.section-grid');if(firstGrid)firstGrid.insertAdjacentHTML('beforebegin',panel());else main.insertAdjacentHTML('afterbegin',panel());
+ $('#cloud-account')?.remove();const accountSlot=main.querySelector('#ed-settings-account');if(accountSlot){accountSlot.insertAdjacentHTML('afterbegin',panel());if(recoveryMode)window.ForwardEditorial?.select('settings','account');return;}const firstGrid=main.querySelector('.section-grid');if(firstGrid)firstGrid.insertAdjacentHTML('beforebegin',panel());else main.insertAdjacentHTML('afterbegin',panel());
 }
 async function askAgent(promptText){
  if(!client||!user)throw Error('Sign in to use the cloud AI assistant.');

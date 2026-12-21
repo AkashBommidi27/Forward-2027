@@ -22,3 +22,11 @@ jobs:
         run: python -m json.tool manifest.webmanifest > /dev/null
       - name: Check last commit whitespace
         run: git show --format= --check HEAD
+      - name: Build browser test assets
+        run: npm run build
+      - name: Install pinned browser test runner
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          if ! command -v google-chrome >/dev/null; then npx playwright install chromium; fi
+      - name: Editorial responsive browser smoke tests
+        run: node scripts/editorial-browser-check.mjs

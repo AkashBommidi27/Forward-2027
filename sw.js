@@ -1,6 +1,6 @@
 /* FORWARD 2027 PWA — network-first with offline cache fallback. */
-const CACHE='forward-2027-v7';
-const ASSETS=['./','./index.html','./app.css','./enhancements.css','./design-system.css','./editorial.css','./app.js','./companion.js','./cloud-config.js','./cloud.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
+const CACHE='forward-2027-v8';
+const ASSETS=['./','./index.html','./app.css','./enhancements.css','./design-system.css','./editorial.css','./editorial.js','./app.js','./companion.js','./cloud-config.js','./cloud.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 const ASSET_PATHS=new Set(ASSETS.map(asset=>new URL(asset,self.location.href).pathname));
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('forward-2027-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});

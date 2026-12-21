@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Focused Editorial workspace
+
+- Editorial only: four destinations, Today task/habit tabs, My Space category tabs including Notes, and a compact More directory. Removed repeated dashboard previews, promotional copy, extra breadcrumbs and duplicate global actions.
+- Planner, habits, roadmap, journal, wellness, money, insights, reminders, focus and settings now use focused subviews. Long lists paginate and project details expand on demand.
+- Contextual forms, existing data, consent, sync, reminders and Classic stay intact. Cache v8; physical Android acceptance remains outstanding.
+
 ## [Unreleased] — Editorial workspace and assistant reliability
 
 - Added a separate, selectable Editorial design with warm paper, ink typography, compact agenda, lists and restrained indigo controls. Classic remains available; no migration or duplicate account.

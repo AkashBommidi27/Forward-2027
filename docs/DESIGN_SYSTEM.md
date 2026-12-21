@@ -51,3 +51,7 @@ Each new CSS file must be referenced by `index.html`, copied by `scripts/build.m
 ## Editorial alternative
 
 `editorial.css` loads last and scopes its overrides to the editorial layout. Warm paper, ink, Georgia headings, indigo actions, compact rows and semantic labels replace the large overview hero. The device-local `forward2027-design-v1` preference does not alter account snapshots or erase the classic theme. Open `/?design=editorial` or `/?design=classic` to select a layout, or use Settings → Workspace design.
+
+### Focused Editorial (subsequent iteration)
+
+Four destinations: Today (actionable due tasks and scheduled habits), Planner (Tasks and Calendar), My Space (ideas, projects, watchlist, collections, notes), and More (remaining dedicated screens). Desktop and phone use the same architecture. `editorial.js` partitions the original forms and records into focused subviews without duplicating domain logic or mutating account data. No dashboard metric promos, repeated preview links, global Quick Add or duplicated top bar controls in Editorial. Use contextual Add buttons, compact lists, semantic labels, and pagination for long record sets. Settings separates appearance, account, profile and data/app. Classic keeps the previous full layout.

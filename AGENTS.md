@@ -97,3 +97,7 @@ Build a dependable, private, engaging personal growth companion for 2027 and bey
 ## Editorial alternative and assistant modes
 - Keep `editorial.css` scoped to its own design attribute and preserve Classic. Device-local design selection must never mutate account data.
 - Cloud AI defaults to the OpenRouter free router; configured free models may fall back only to that router. Local mode is explicit and deterministic; do not present it as hosted inference.
+
+## Editorial focused information architecture
+- `editorial.js` is a presentation-only layer that partitions existing controls into accessible subviews and paginates records; never write or migrate app data from this layer. Keep the four root destinations and contextual actions rather than repeating preview cards.
+- Settings extensions must mount in the Editorial account or appearance slot; Classic retains existing rendering and insertion points.
