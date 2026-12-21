@@ -77,3 +77,12 @@ Build a dependable, private, engaging personal growth companion for 2027 and bey
 - Changes to `supabase/migrations/` require migration review and cross-account access tests. An LLM may suggest, but not execute, data mutations without an explicit user approval click.
 - Keep the web experience responsive and usable offline even if Supabase is unavailable. Do not mark cloud/AI live until end-to-end account sync and Edge Function deployment are observed.
 - Update `docs/DEPLOYMENT.md`, `ROADMAP.md`, tests, and `CHANGELOG.md` for each release.
+
+## Design-system ownership (v0.3.2)
+
+- The current visual language is **Quiet Momentum**: structured navigation, calm surfaces, selective color on actions, status and metrics.
+- `design-system.css` loads **after** `app.css` and `enhancements.css`; prefer modifying its shared semantic tokens instead of introducing new hardcoded overrides.
+- The application uses a native system font stack; do not import third-party fonts or scripts without a privacy review.
+- Preserve separately tuned dark/light themes and accent personalization. Check readable text, focus states, keyboard actions and at least 320, 390, 768 and 1440px viewports.
+- Every shipped stylesheet must be listed in `index.html`, `scripts/build.mjs`, and the PWA `sw.js` cache. Bump the service-worker version when changing precached asset lists.
+- The design layer must not change Supabase auth, offline storage, application behavior or consent handling. See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).

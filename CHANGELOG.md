@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2] — Quiet Momentum UI refinement (2026-12-21)
+
+- Added a dedicated design-system stylesheet: cleaner typography, calmer dark/light palettes, restrained accents, consistent spacing, larger readable form and navigation labels.
+- Improved desktop/tablet/phone layouts and maintained existing user theme/accents without touching authentication or stored data.
+- Kept fonts local through a native platform font stack; no new remote font requests or dependencies.
+- Added PWA and build integration plus visual-layer regression contracts; service-worker cache version 5.
+
 ## [Unreleased] — Repository maintenance (2026-12-21)
 
 - Closed superseded v0.3 PR #5 without merging its stale source; the equivalent work is already represented by #6 and later fixes.

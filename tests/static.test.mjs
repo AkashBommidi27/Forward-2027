@@ -11,7 +11,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 
 // Dependency-free, static contract checks. Browser end-to-end tests are planned.
 test('HTML entrypoint loads existing local assets', () => {
-  for (const file of ['app.css', 'enhancements.css', 'app.js', 'companion.js', 'cloud-config.js', 'cloud.js', 'icon.svg', 'manifest.webmanifest']) {
+  for (const file of ['app.css', 'enhancements.css', 'design-system.css', 'app.js', 'companion.js', 'cloud-config.js', 'cloud.js', 'icon.svg', 'manifest.webmanifest']) {
     assert.ok(existsSync(resolve(root, file)), `${file} must exist`);
     assert.ok(html.includes(`"${file}"`), `${file} must be referenced by index.html`);
   }
@@ -27,7 +27,7 @@ test('PWA manifest has a valid local start and icon', () => {
 
 test('service worker precaches the app shell', () => {
   const sw = read('sw.js');
-  for (const file of ['index.html', 'app.css', 'enhancements.css', 'app.js', 'companion.js', 'cloud-config.js', 'cloud.js', 'manifest.webmanifest', 'icon.svg']) {
+  for (const file of ['index.html', 'app.css', 'enhancements.css', 'design-system.css', 'app.js', 'companion.js', 'cloud-config.js', 'cloud.js', 'manifest.webmanifest', 'icon.svg']) {
     assert.ok(sw.includes(`./${file}`), `${file} must be precached`);
   }
 });
@@ -75,4 +75,19 @@ test('settings distinguish offline guest data from private cloud accounts', () =
  const app=read('app.js');
  assert.match(app, /Signed-in accounts synchronize to a private cloud workspace/);
  assert.ok(!app.includes('There is no cloud sync or user account in this version.'));
+});
+
+test('Quiet Momentum visual layer ships in PWA and Vercel and supports both themes',()=>{
+ const css=read('design-system.css');
+ const sw=read('sw.js');
+ const build=read('scripts/build.mjs');
+ assert.match(css,/Quiet Momentum visual system/);
+ assert.match(html,/href="design-system\.css"/);
+ assert.match(sw,/design-system\.css/);
+ assert.match(build,/design-system\.css/);
+ assert.match(css,/body\[data-theme='light'\]/);
+ assert.match(css,/prefers-reduced-motion/);
+ assert.match(css,/--sidebar-accent/);
+ assert.match(sw,/forward-2027-v5/);
+ assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
 });

@@ -1,0 +1,49 @@
+# FORWARD 2027 — Quiet Momentum design system
+
+## Design direction
+
+A deliberate blend of **premium minimalist** structure, **calm editorial** surfaces and **selective expressive** color. The app should encourage purposeful progress without presenting a noisy gamified dashboard.
+
+This is an appearance-only release. It does not change saved records, OAuth behavior, Supabase access, AI agent actions or routes. Signed-out guest data remains local; signed-in cloud behavior requires separate production acceptance.
+
+## Styling architecture
+
+1. `app.css` — existing structural rules.
+2. `enhancements.css` — app modules, accessibility, personalization and cloud widgets.
+3. **`design-system.css`** — semantic color tokens, type hierarchy, spacing rhythm, component refinements and responsive final overrides.
+
+New component styles should use shared variables (background, text, muted, border, accent) and preserve existing `data-theme` and `data-accent` attributes. Avoid introducing standalone hardcoded bright colors and avoid CSS that changes element visibility/state in a way that could affect authentication.
+
+## Typography
+
+- Use a local **system font stack** (Inter when installed, system UI/SF/Segoe UI/Roboto otherwise). Never require a font download to render the interface.
+- Heading hierarchy: page title ~27–36px depending on viewport; card/panel titles ~14–16px; body ~14px.
+- Small metadata generally >=11–12px; avoid dense all-caps labels for important instructions.
+- Keep line-height around 1.5–1.65 for secondary copy; headings use tighter optical tracking.
+
+## Color and accessibility
+
+| Semantic role | Dark mode | Light mode |
+| --- | --- | --- |
+| Canvas | `#0c121c` | `#f4f6f9` |
+| Card | `#151e2b` | `#ffffff` |
+| Text | `#f3f6fa` | `#1d2b3a` |
+| Muted | `#b0bfcd` | `#536577` |
+| Primary accent | `#a0debd` | `#126e5a` |
+
+Main text contrast against its card is >14:1; secondary muted contrast >6:1, verified mathematically from tokens. **Important:** keep sidebar accents separately readable when light mode uses a permanently dark sidebar. Do not rely on color alone to convey status.
+
+Existing accent options (sage, ocean, violet, sunset) should recolor the primary accent, not semantic error/success meanings. Respect `prefers-reduced-motion` and retain visible keyboard focus outlines.
+
+## Spacing and responsive behavior
+
+- Use a 4/8px-based rhythm; key card and grid spacing commonly 16–24px.
+- Make buttons and interactive rows large enough to tap; avoid decorative UI that competes with critical actions.
+- 1440px: sidebar and overview grid; 768px: single-column content; 390px: two metric columns; 320px: no horizontal overflow.
+- Account controls must remain discoverable, and hero artwork must not obscure the primary action.
+
+## QA and release
+
+Visual smoke checks exercised overview/navigation for **13 app routes** at **320, 390, 768 and 1440 CSS pixels**, with no observed JavaScript errors or horizontal overflow in the local browser render. Dark and light overviews were inspected; these smoke tests do **not** verify OAuth, account sync, real mobile hardware or model inference. `npm run check`, `npm run build`, and CI must pass.
+
+Each new CSS file must be referenced by `index.html`, copied by `scripts/build.mjs` and cached by `sw.js`. Bump the service-worker version and keep online updates network-first for fresh authentication code.

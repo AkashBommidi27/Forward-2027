@@ -8,6 +8,10 @@
 
 > **Release:** v0.3.x integration deployed, **not yet production-accepted**. Local features work; cloud/AI infrastructure exists, but real sign-in, data sync and inference must pass the checklist before claims of end-to-end operation. See [Deployment](docs/DEPLOYMENT.md).
 
+## Visual design — Quiet Momentum
+
+The default interface combines precise workspace navigation, calm low-noise surfaces and selective expressive progress colors. The standalone `design-system.css` is loaded after legacy styles; it defines **light/dark themes**, accessible contrast, consistent control/card spacing, a system font stack (no external font calls) and mobile adjustments down to 320px. Existing sage/ocean/violet/sunset accent preferences continue to work. Read [the design contract](docs/DESIGN_SYSTEM.md) before adjusting UI tokens.
+
 ## App features
 
 | Area | Availability |
