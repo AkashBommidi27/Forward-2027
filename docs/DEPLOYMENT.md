@@ -93,3 +93,17 @@ These are public config values, **not** confidential keys. The expected Pages UR
 - **Conflict:** export JSON backup, then choose which version to keep in Settings. Never force-overwrite automatically.
 - **AI endpoint unavailable:** check Edge Function deployment, API key secret, allowed origin, model access and function logs.
 - **Different data on devices:** check both devices use the **same site origin and same authenticated account**, and that sync status says **Synced ✓**.
+
+
+## Email delivery and account recovery — required before public signup
+
+**Supabase's default Auth email sender is for testing only.** New projects restrict sending to authorized organization/team addresses and typically allow only 2 emails/hour. A signup HTTP 200 does **not** prove delivery. Configure a custom SMTP provider for public registration, email links and password resets, and keep email confirmation enabled.
+
+1. Create a transactional email account (for example, [Resend](https://resend.com), which has a limited free plan, or [Brevo](https://brevo.com)). For reliable public delivery, verify a sender domain you control and publish the provider's SPF/DKIM DNS records.
+2. In [Supabase Authentication SMTP](https://supabase.com/dashboard/project/wyhejfjtnsqrijwhgcra/auth/smtp), turn on custom SMTP. Enter the provider's SMTP host, port, username, password, and your verified sender address. Keep passwords out of GitHub and chats.
+3. In [Supabase URL Configuration](https://supabase.com/dashboard/project/wyhejfjtnsqrijwhgcra/auth/url-configuration), set `https://forward-2027.vercel.app` as the Site URL and allow its exact redirect origin. Confirm settings before testing links.
+4. In [Supabase Auth Logs](https://supabase.com/dashboard/project/wyhejfjtnsqrijwhgcra/logs/auth-logs), check SMTP errors, denied recipients, failed deliveries and rate limits. Do not share user emails or reset tokens in bug reports.
+5. Test registration, confirmation, ordinary password sign-in (**no email is sent on password login**), magic-link sign-in and **Forgot password → recovery email → new password**. Use a fresh testing account and one-time links; opening a consumed link again produces an invalid/expired-token message.
+6. Preserve confirmed accounts; repeated signup does not create a fresh new user. Use password sign-in or a recovery link instead of deleting accounts.
+
+Supabase dashboard access and secret-bearing SMTP configuration must be performed by an authorized project owner. Our connected database tools do not expose Auth SMTP settings. Do not disable email confirmation merely to bypass mail delivery.
