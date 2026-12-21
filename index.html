@@ -26,13 +26,13 @@
         <div class="side-label side-label-space">REVIEW & REFLECT</div>
         <nav class="side-nav" id="nav-secondary" aria-label="Additional navigation"></nav>
       </div>
-      <div class="side-bottom">
+      <div class="side-bottom"><button class="side-settings editorial-side-assistant" data-companion="open-chat"><span aria-hidden="true">✦</span><span>Ask FORWARD</span></button>
         <button class="side-settings" data-nav="settings"><span class="ico" data-icon="settings"></span><span>Settings & your data</span><span class="push">›</span></button>
       </div>
     </aside>
     <div class="app-main">
       <header class="topbar">
-        <div class="topbar-left"><button class="icon-button mobile-menu" id="menu-btn" aria-label="Toggle menu"><span class="ico" data-icon="menu"></span></button><button class="crumb crumb-button" type="button" data-nav="space" aria-label="Open My Space">MY SPACE</button><span class="crumb-divider">/</span><span class="crumb-active" id="breadcrumb">Overview</span></div>
+        <div class="topbar-left"><span class="editorial-wordmark">FORWARD<span>.</span></span><button class="icon-button mobile-menu" id="menu-btn" aria-label="Toggle menu"><span class="ico" data-icon="menu"></span></button><button class="crumb crumb-button" type="button" data-nav="space" aria-label="Open My Space">MY SPACE</button><span class="crumb-divider">/</span><span class="crumb-active" id="breadcrumb">Overview</span></div>
         <div class="topbar-right"><button class="cloud-status-pill" type="button" data-nav="settings" title="Open account and sync settings" aria-label="Cloud synchronization status"><span id="cloud-status-global">Account · Sign in</span></button><span class="date-pill" id="header-date"></span><button class="icon-button" title="Reminders" data-nav="reminders"><span class="ico" data-icon="bell"></span><i id="reminder-indicator"></i></button><button id="open-agent" class="btn btn-outline btn-small" type="button" aria-label="Open FORWARD assistant">✦ <span class="agent-header-label">Ask FORWARD</span></button><button class="btn btn-primary btn-small" data-action="quick-add"><span class="ico" data-icon="plus"></span> Quick add</button></div>
       </header>
       <main id="main" class="page" tabindex="-1" aria-live="polite"></main>
@@ -45,10 +45,17 @@
     <button type="button" data-nav="space"><span class="ico" data-icon="star"></span><span>My Space</span></button>
     <button type="button" data-action="open-menu"><span class="ico" data-icon="menu"></span><span>More</span></button>
   </nav>
+  <nav class="mobile-nav editorial-mobile-nav" aria-label="Editorial phone navigation">
+    <button type="button" data-nav="overview"><span class="ico" data-icon="home"></span><span>Today</span></button>
+    <button type="button" data-nav="planner"><span class="ico" data-icon="calendar"></span><span>Planner</span></button>
+    <button type="button" data-nav="space"><span class="ico" data-icon="star"></span><span>My Space</span></button>
+    <button type="button" data-nav="more"><span class="ico" data-icon="menu"></span><span>More</span></button>
+  </nav>
   <div id="modal-root"></div><div id="toast-root" aria-live="polite"></div>
   <div class="mobile-overlay" id="mobile-overlay"></div>
   <script src="cloud-config.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1" defer></script>
+  <script src="editorial.js" defer></script>
   <script src="app.js" defer></script>
   <script src="cloud.js" defer></script>
   <script src="companion.js" defer></script>

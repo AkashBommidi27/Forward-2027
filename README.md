@@ -10,7 +10,7 @@
 
 ## Visual design — Classic and Editorial
 
-The default interface combines precise workspace navigation, calm low-noise surfaces and selective expressive progress colors. The standalone `design-system.css` is loaded after legacy styles; it defines **light/dark themes**, accessible contrast, consistent control/card spacing, a system font stack (no external font calls) and mobile adjustments down to 320px. Existing sage/ocean/violet/sunset accent preferences continue to work. Choose **Editorial** in Settings → Workspace design (or open `/?design=editorial`) for a warm, compact agenda and list-based workspace. Classic remains selectable; both use the same records. The design choice is device-local. Read [the design contract](docs/DESIGN_SYSTEM.md) before adjusting UI tokens.
+The default interface combines precise workspace navigation, calm low-noise surfaces and selective expressive progress colors. The standalone `design-system.css` is loaded after legacy styles; it defines **light/dark themes**, accessible contrast, consistent control/card spacing, a system font stack (no external font calls) and mobile adjustments down to 320px. Existing sage/ocean/violet/sunset accent preferences continue to work. Choose **Editorial** in Settings → Workspace design (or open `/?design=editorial`) for a focused, warm-paper interface with four destinations (Today, Planner, My Space, More). Today shows only actionable tasks or habits; full calendar, projects, notes, goal management, journal, finance, reminders and settings live in their own views instead of repeated dashboard previews. Long record lists use pagination and long project details expand on demand. Classic remains selectable; both use the same records. The design choice is device-local. Read [the design contract](docs/DESIGN_SYSTEM.md) before adjusting UI tokens.
 
 ## App features
 
@@ -37,7 +37,7 @@ The default interface combines precise workspace navigation, calm low-noise surf
 
 - Capture an idea in **My Space → Ideas**; promote a promising idea into a project without deleting the original.
 - Use **Projects** for outcomes, status, target dates, next steps and a checklist. Use **Watchlist** for films, series, books and courses, and **Collections** for named personal lists (e.g. travel, purchases, resources).
-- Quick Add provides the same entry points; the mobile bottom navigation makes Home, Planner and My Space immediately accessible.
+- Classic retains Quick Add and its original navigation. Editorial uses contextual Add buttons and the Today, Planner, My Space and More destinations; notes appear as a My Space tab.
 - Install through Android Chrome's menu (Install app / Add to Home screen). Keep using the same HTTPS URL; open online and restart or refresh after saving edits to pick up a new release.
 - Reminders support dates outside 2027. Recurrences continue until paused or deleted. Phone alerts use the service-worker notification method; enable permission on the device. Test chime/ring to unlock audio for the current open session. Ring stops after 15 seconds or on Stop ring. Android controls system sound and permission; closed-app push and exact alarms are not implemented. Export to calendar for external notifications, or use Android Clock for a critical alarm.
 

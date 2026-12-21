@@ -11,7 +11,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 
 // Dependency-free, static contract checks. Browser end-to-end tests are planned.
 test('HTML entrypoint loads existing local assets', () => {
-  for (const file of ['app.css', 'enhancements.css', 'design-system.css', 'app.js', 'companion.js', 'cloud-config.js', 'cloud.js', 'icon.svg', 'manifest.webmanifest']) {
+  for (const file of ['app.css', 'enhancements.css', 'design-system.css', 'editorial.css', 'editorial.js', 'app.js', 'companion.js', 'cloud-config.js', 'cloud.js', 'icon.svg', 'manifest.webmanifest']) {
     assert.ok(existsSync(resolve(root, file)), `${file} must exist`);
     assert.ok(html.includes(`"${file}"`), `${file} must be referenced by index.html`);
   }
@@ -27,7 +27,7 @@ test('PWA manifest has a valid local start and icon', () => {
 
 test('service worker precaches the app shell', () => {
   const sw = read('sw.js');
-  for (const file of ['index.html', 'app.css', 'enhancements.css', 'design-system.css', 'app.js', 'companion.js', 'cloud-config.js', 'cloud.js', 'manifest.webmanifest', 'icon.svg']) {
+  for (const file of ['index.html', 'app.css', 'enhancements.css', 'design-system.css', 'editorial.css', 'editorial.js', 'app.js', 'companion.js', 'cloud-config.js', 'cloud.js', 'manifest.webmanifest', 'icon.svg']) {
     assert.ok(sw.includes(`./${file}`), `${file} must be precached`);
   }
 });
@@ -88,6 +88,6 @@ test('Quiet Momentum visual layer ships in PWA and Vercel and supports both them
  assert.match(css,/body\[data-theme='light'\]/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/--sidebar-accent/);
- assert.match(sw,/forward-2027-v7/);
+ assert.match(sw,/forward-2027-v8/);
  assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
 });

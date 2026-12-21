@@ -69,7 +69,7 @@ test('notification system and mobile install remain explicit about app-closed li
 
 test('Editorial is an additive local preference and renders agenda without hero',()=>{
  const h=harness();const before=JSON.stringify(h.api.snapshot());
- const html=h.f.renderEditorialOverview();assert.match(html,/Agenda/);assert.match(html,/My Space/);assert.doesNotMatch(html,/class="hero"/);
+ const html=h.f.renderEditorialOverview();assert.match(html,/ed-today-tasks/);assert.match(html,/ed-today-habits/);assert.doesNotMatch(html,/My Space|Upcoming reminders|Active projects|Goal progress/);assert.doesNotMatch(html,/class="hero"/);
  h.f.chooseDesign('editorial');assert.equal(h.store.get('forward2027-design-v1'),'editorial');assert.equal(JSON.stringify(h.api.snapshot()),before);
  h.f.chooseDesign('classic');assert.equal(h.store.get('forward2027-design-v1'),'classic');assert.equal(JSON.stringify(h.api.snapshot()),before);
 });
