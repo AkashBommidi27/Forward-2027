@@ -45,7 +45,7 @@ async function handleSession(session){
      }else{setAccountRevision(remote.revision);window.ForwardAPI.acceptCloudSnapshot(remote.data);status('Synced ✓','ok');}
    }else{
      const guest=window.ForwardAPI.guestSnapshot();
-     const hasGuestRecords=guest&&(['notes','tasks','journal','transactions','weeklyReviews'].some(k=>(guest[k]||[]).length)||Object.keys(guest.checkins||{}).length);
+     const hasGuestRecords=guest&&(['notes','tasks','journal','transactions','weeklyReviews','workspaceItems'].some(k=>(guest[k]||[]).length)||Object.keys(guest.checkins||{}).length);
      const migrate=hasGuestRecords&&confirm('This cloud account is empty. Import your guest records into it? Your guest copy will stay on this device.');
      if(migrate)window.ForwardAPI.acceptCloudSnapshot(guest);
      dirty=true;queueSave();
@@ -127,9 +127,18 @@ async function askAgent(promptText){
  if(!client||!user)throw Error('Sign in to use the cloud AI assistant.');
  const text=String(promptText||'').trim();if(!text||text.length>1500)throw Error('Request must be 1–1500 characters.');
  if(!window.ForwardAPI.snapshot().profile.allowAi)throw Error('Enable AI access under Settings → AI permissions.');
+ const accountId=user.id,epoch=currentAccountEpoch;
  await ensureSaved();
+ if(epoch!==currentAccountEpoch||user?.id!==accountId)throw Error('Account changed. Please retry.');
  const {data,error}=await client.functions.invoke('forward-agent',{body:{prompt:text}});
- if(error)throw Error(error.message||'AI endpoint unavailable. The model server may not be deployed yet.');
+ if(epoch!==currentAccountEpoch||user?.id!==accountId)throw Error('Account changed. Please retry.');
+ if(error){
+   // Supabase FunctionsHttpError includes the response. Display our safe,
+   // actionable endpoint message instead of a generic HTTP failure.
+   let message='';
+   try{const body=await error.context?.json?.();if(typeof body?.error==='string')message=body.error.slice(0,300)}catch(_){}
+   throw Error(message||error.message||'AI endpoint unavailable. Check the internet connection or use Local mode.');
+ }
  if(!data||typeof data.answer!=='string')throw Error('Invalid response from AI endpoint.');
  const p=data.proposal;
  const allowed=new Set(['task.create','note.create','habit.complete','goal.increment','reminder.create','journal.create']);

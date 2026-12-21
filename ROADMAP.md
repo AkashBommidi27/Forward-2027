@@ -25,6 +25,11 @@ Responsive layouts, searchable notes, theme palettes, privacy preferences and ru
 - [ ] Physical Android test of install/update, notification permission/sound and offline behavior.
 - [ ] Complete scheduled account-scoped web push; exact alarm-style ringing when closed requires native Android implementation and device permission checks.
 
+## Editorial experiment and assistant recovery
+- [x] Alternate device-local Editorial layout with Classic switch and shared data.
+- [x] Dynamic free-only inference routing, actionable errors and explicit Local mode (regression-tested).
+- [ ] Real signed-in inference acceptance and selection of preferred layout.
+
 ## v0.4.0 — Reliability and mobile (not shipped; issues #2 and #3)
 - [ ] Account deletion, privacy/retention policy and secure shared-device handling.
 - [ ] Per-record sync and deterministic conflict merging, rather than choosing entire snapshots.

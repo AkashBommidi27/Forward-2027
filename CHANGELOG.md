@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Editorial workspace and assistant reliability
+
+- Added a separate, selectable Editorial design with warm paper, ink typography, compact agenda, lists and restrained indigo controls. Classic remains available; no migration or duplicate account.
+- Cloud AI uses the dynamic free router with free-only fallback for configured models, readable provider errors and timeout handling. Local mode is explicitly selectable; no silent fallback or automatic writes.
+- Updated cache to v7 and cleared previous chat/proposals on account changes; real authenticated provider and Android acceptance remain outstanding.
+
 ## [Unreleased] — Personal workspace and mobile usability
 
 - Added My Space for typed ideas, projects with persistent checklist completion, watchlist and named collections, including idea-to-project promotion that keeps the idea.

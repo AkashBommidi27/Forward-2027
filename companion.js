@@ -7,8 +7,9 @@ if(!api)return;
 const $=s=>document.querySelector(s);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state=()=>api.snapshot();
-let noteQuery='',editingId=null,chatOpen=false;
-const chat=[{role:'assistant',text:'Hi, I’m FORWARD Companion. I can read your local goals, tasks, notes, habits and journals, and help with supported actions. Nothing is sent to a server. Try “today”, “show goals”, “add task Review roadmap tomorrow”, or “add note Idea: Build an AI coach”.'}];
+let noteQuery='',editingId=null,chatOpen=false,localOnly=false,busy=false,chatEpoch=0;
+const greeting=()=>({role:'assistant',text:'Ask FORWARD about your day or your saved records. Cloud AI requires an account and permission; Local mode works offline with supported commands.'});
+const chat=[greeting()];
 const palettes=[['sage','Sage','🌱'],['ocean','Ocean','🌊'],['violet','Violet','💜'],['sunset','Sunset','🌅'],['berry','Berry','🌺'],['amber','Amber','☀️']];
 function notes(){return [...(state().notes||[])].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||String(b.updatedAt).localeCompare(String(a.updatedAt)));}
 function renderNotes(){const all=notes(),items=all.filter(n=>(n.title+' '+n.body+' '+n.tags).toLowerCase().includes(noteQuery.toLowerCase()));const hidden=state().profile.privacyMode;
@@ -36,27 +37,42 @@ function drawChat(){
   target.append(div);
  });target.scrollTop=target.scrollHeight;
 }
+function cloudAvailable(){const cloud=window.ForwardCloud;return !!(cloud?.signedIn?.()&&cloud?.enabled?.()&&state().profile.allowAi)}
+function updateAssistantMode(){
+ const cloud=window.ForwardCloud,available=cloudAvailable(),local=localOnly||!available;
+ const mode=$('#assistant-mode'),hint=$('#assistant-status'),localButton=$('#assistant-local'),cloudButton=$('#assistant-cloud'),send=$('#companion-chat-form button[type=submit]');
+ if(mode)mode.textContent=local?'LOCAL MODE':'CLOUD AI';
+ if(hint)hint.textContent=localOnly?'Local commands only; no model requests.':!cloud?.signedIn?.()?'Sign in and enable AI to ask conversational questions.':!state().profile.allowAi?'AI permission is off. Enable it in Settings.':!available?'Cloud is unavailable. Local commands are ready.':'Free-model AI · may be rate-limited. Actions require approval.';
+ if(localButton){localButton.setAttribute('aria-pressed',String(local));localButton.disabled=busy;}
+ if(cloudButton){cloudButton.setAttribute('aria-pressed',String(!local));cloudButton.disabled=busy||!available;}
+ if(send)send.disabled=busy;
+}
+function setAssistantMode(local){localOnly=local;updateAssistantMode();$('#companion-prompt')?.focus()}
+function resetConversation(){chatEpoch++;busy=false;localOnly=false;chat.splice(0,chat.length,greeting());drawChat();updateAssistantMode()}
 async function respondToPrompt(q){
- addMessage('user',q);
- const cloud=window.ForwardCloud;
- if(!cloud?.signedIn()||!cloud.enabled()||!state().profile.allowAi||q.startsWith('/local ')){
-   addMessage('assistant',execute(q.startsWith('/local ')?q.slice(7):q));return;
+ q=String(q||'').trim();if(!q||busy)return;
+ const epoch=chatEpoch,account=api.activeAccount?.()||null;
+ addMessage('user',q);const cloud=window.ForwardCloud;
+ if(localOnly||!cloudAvailable()||q.startsWith('/local ')){
+   try{addMessage('assistant',execute(q.startsWith('/local ')?q.slice(7):q))}catch(err){addMessage('assistant','Local command could not run: '+String(err.message||err))}
+   return;
  }
- addMessage('assistant','Thinking about your request securely…');
+ busy=true;updateAssistantMode();
+ addMessage('assistant','Waiting for a free-model reply…');
  const waiting=chat.at(-1);
- try{const result=await cloud.askAgent(q);waiting.text=result.answer;waiting.proposal=result.proposal;}
- catch(err){waiting.text='The cloud AI could not respond: '+String(err.message||err)+' Use /local before a command to use the offline assistant.';}
- drawChat();
+ try{const result=await cloud.askAgent(q);if(epoch!==chatEpoch||(api.activeAccount?.()||null)!==account)return;waiting.text=result.answer;waiting.proposal=result.proposal;waiting.account=account;}
+ catch(err){if(epoch!==chatEpoch)return;waiting.text='Cloud AI is unavailable. '+String(err.message||err)+'\nSwitch to Local for supported commands, or retry when the provider is available.';}
+ finally {if(epoch===chatEpoch){busy=false;drawChat();updateAssistantMode()}}
 }
 function decideAgentAction(index,choice){
  const msg=chat[index];if(!msg?.proposal||msg.decision)return;
  if(choice==='dismiss'){msg.decision='Dismissed — no changes made.';drawChat();return;}
- if(!window.ForwardCloud?.signedIn()){msg.decision='Sign in before applying actions.';drawChat();return;}
+ if(!window.ForwardCloud?.signedIn?.()||!state().profile.allowAi||msg.account!==(api.activeAccount?.()||null)){msg.decision='Account or permission changed. Request a new proposal.';drawChat();return;}
  try{const {action,payload}=msg.proposal;const result=api.transact(action,payload);api.recordAgentAction?.(action,'approved');msg.decision='Applied: '+result;}
  catch(e){msg.decision='Could not apply: '+String(e.message||e);}
  drawChat();
 }
-function openChat(){const mode=$('#assistant-mode');if(mode)mode.textContent=window.ForwardCloud?.signedIn()&&window.ForwardCloud?.enabled()?'✦ PRIVATE AI + LOCAL COMMANDS':'✦ OFFLINE COMPANION';chatOpen=true;$('#companion-panel').hidden=false;$('#companion-backdrop').hidden=false;$('#open-agent')?.setAttribute('aria-expanded','true');drawChat();$('#companion-prompt').focus();}
+function openChat(){chatOpen=true;$('#companion-panel').hidden=false;$('#companion-backdrop').hidden=false;$('#open-agent')?.setAttribute('aria-expanded','true');drawChat();updateAssistantMode();$('#companion-prompt').focus();}
 function closeChat(){chatOpen=false;$('#companion-panel').hidden=true;$('#companion-backdrop').hidden=true;$('#open-agent')?.setAttribute('aria-expanded','false');}
 function dateOffset(n){const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function findMatch(items,query,field='title'){
@@ -76,6 +92,7 @@ function execute(text){const input=text.trim();const q=input.toLowerCase();const
  }
  if(/^(show|list|what are|my)\s+(my\s+)?goals\??$/i.test(input))return s.goals.length?s.goals.slice(0,12).map(g=>`• ${g.title}: ${g.autoHabit?'tracked by habit':g.autoReviews?'tracked by reviews':(g.current||0)+'/'+g.target}`).join('\n'):'No goals saved.';
  if(/^(show|list|my)\s+(open\s+)?tasks\??$/i.test(input))return s.tasks.filter(t=>!t.done).slice(0,15).map(t=>`• ${t.title} (${t.due})`).join('\n')||'No open tasks.';
+ if(/^(show|list|my)\s+(ideas|projects|watchlist|collections)\??$/i.test(input)){const kind={ideas:'idea',projects:'project',watchlist:'watch',collections:'collection'}[input.toLowerCase().replace(/\?/g,'').split(/\s+/).at(-1)];return (s.workspaceItems||[]).filter(x=>x.kind===kind).slice(0,15).map(x=>`• ${x.title} — ${x.status||'Saved'}`).join('\n')||'No matching items saved.';}
  if(/^(show|list|my)\s+notes\??$/i.test(input))return (s.notes||[]).slice(0,15).map(n=>`• ${n.title}${n.tags?' #'+n.tags:''}`).join('\n')||'No notes saved.';
  let m=input.match(/^(?:add|create|save|write)\s+note(?:\s*[:\-]?\s*)(.+)$/i);
  if(m){let content=m[1].split(/\s*:\s*/);let title=(content.shift()||'').trim();let body=content.join(': ').trim();return safeExecute('note.create',{title,body});}
@@ -104,7 +121,7 @@ function execute(text){const input=text.trim();const q=input.toLowerCase();const
  if(m){const term=m[1].toLowerCase(),results=[];for(const [kind,items,keys] of [['Note',s.notes||[],['title','body','tags']],['Task',s.tasks,['title','notes']],['Goal',s.goals,['title','why']],['Journal',s.journal,['win','lesson','gratitude','notes']],['Habit',s.habits,['title']],['Reminder',s.reminders,['title']],['Milestone',s.milestones,['title','detail']]]){
  for(const x of items){if(keys.some(k=>String(x[k]||'').toLowerCase().includes(term)))results.push(`${kind}: ${x.title||x.date||'Entry'}`);}}return results.slice(0,10).join('\n')||'No matching notes, goals, journal entries or tasks.';}
  m=input.match(/^(?:open|go to|navigate to|show page)\s+(.*)$/i);
- if(m){const pages={overview:'overview',home:'overview',goals:'goals',habits:'habits',tasks:'planner',planner:'planner',notes:'notes',space:'space',journal:'journal',wellness:'wellness',health:'wellness',money:'money',finances:'money',insights:'insights',settings:'settings',reminders:'reminders',focus:'focus',roadmap:'roadmap'};const to=pages[m[1].toLowerCase().trim()];if(to){api.navigate(to);closeChat();return `Opened ${m[1]}.`;}return 'I do not recognize that page.';}
+ if(m){const pages={overview:'overview',home:'overview',goals:'goals',habits:'habits',tasks:'planner',planner:'planner',notes:'notes',space:'space','my space':'space',ideas:'space',projects:'space',watchlist:'space',journal:'journal',wellness:'wellness',health:'wellness',money:'money',finances:'money',insights:'insights',settings:'settings',reminders:'reminders',focus:'focus',roadmap:'roadmap'};const to=pages[m[1].toLowerCase().trim()];if(to){api.navigate(to);closeChat();return `Opened ${m[1]}.`;}return 'I do not recognize that page.';}
  if(/(how am i doing|progress|my stats)/i.test(q)){const completed=s.tasks.filter(t=>t.done).length;return `Your saved records: ${s.goals.length} goals, ${completed}/${s.tasks.length} tasks completed, ${(s.notes||[]).length} notes, ${s.weeklyReviews.length} weekly reviews, ${s.focusSessions.length} completed focus sessions. These are your local records, not an AI prediction.`;}
  return 'I don’t recognize that command yet. Try “help” to see supported actions. A conversational AI with more flexible requests will need a secure backend and user-approved tool access.';
 }
@@ -122,11 +139,11 @@ function attach(){
  document.body.append(editor);
  const backdrop=document.createElement('div');backdrop.id='companion-backdrop';backdrop.className='companion-backdrop';backdrop.hidden=true;document.body.append(backdrop);
  const panel=document.createElement('aside');panel.id='companion-panel';panel.className='companion-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','FORWARD local assistant');
- panel.innerHTML='<div class="companion-chat-head"><div><span class="companion-eyebrow" id="assistant-mode">✦ OFFLINE COMPANION</span><h2>Ask FORWARD</h2><p>Local commands are available. Sign in and opt in to AI for conversational help.</p></div><button class="icon-button" type="button" data-companion="close-chat" aria-label="Close assistant">✕</button></div><div id="companion-messages" class="companion-messages" role="log" aria-live="polite"></div><div class="companion-shortcuts"><button type="button" data-prompt="today">Today</button><button type="button" data-prompt="show goals">My goals</button><button type="button" data-prompt="show tasks">My tasks</button><button type="button" data-prompt="help">Commands</button></div><form id="companion-chat-form" class="companion-chat-form"><label class="visually-hidden" for="companion-prompt">Ask FORWARD a question or command</label><input id="companion-prompt" class="input" autocomplete="off" maxlength="1000" placeholder="Ask or give a command..." required><button class="btn btn-primary" type="submit" aria-label="Send message">Send</button></form>';
+ panel.innerHTML='<div class="companion-chat-head"><div><span class="companion-eyebrow" id="assistant-mode">LOCAL MODE</span><h2>Ask FORWARD</h2><p id="assistant-status">Local commands are available.</p></div><button class="icon-button" type="button" data-companion="close-chat" aria-label="Close assistant">✕</button></div><div class="assistant-mode-bar"><button type="button" id="assistant-cloud" class="btn btn-outline btn-small" data-companion="mode-cloud">Cloud AI</button><button type="button" id="assistant-local" class="btn btn-outline btn-small" data-companion="mode-local">Local</button><button type="button" class="btn btn-ghost btn-small" data-companion="assistant-settings">AI settings</button></div><div id="companion-messages" class="companion-messages" role="log" aria-live="polite"></div><div class="companion-shortcuts"><button type="button" data-prompt="today">Today</button><button type="button" data-prompt="show goals">My goals</button><button type="button" data-prompt="show tasks">My tasks</button><button type="button" data-prompt="help">Commands</button></div><form id="companion-chat-form" class="companion-chat-form"><label class="visually-hidden" for="companion-prompt">Ask FORWARD a question or command</label><input id="companion-prompt" class="input" autocomplete="off" maxlength="1000" placeholder="Ask or give a command..." required><button class="btn btn-primary" type="submit" aria-label="Send message">Send</button></form>';
  document.body.append(panel);
  document.addEventListener('click',e=>{
   const trigger=e.target.closest('[data-companion]');
-  if(trigger){e.preventDefault();const action=trigger.dataset.companion,id=trigger.dataset.id;if(action==='new-note')openNoteEditor();else if(action==='edit-note')openNoteEditor(id);else if(action==='close-note')closeNoteEditor();else if(action==='pin-note')api.transact('note.pin',{id});else if(action==='delete-note'){const n=notes().find(n=>n.id===id);if(n&&confirm(`Delete “${n.title}”? This can only be recovered from a backup.`))api.transact('note.delete',{id});}else if(action==='open-chat')openChat();else if(action==='close-chat')closeChat();return;}
+  if(trigger){e.preventDefault();const action=trigger.dataset.companion,id=trigger.dataset.id;if(action==='new-note')openNoteEditor();else if(action==='edit-note')openNoteEditor(id);else if(action==='close-note')closeNoteEditor();else if(action==='pin-note')api.transact('note.pin',{id});else if(action==='delete-note'){const n=notes().find(n=>n.id===id);if(n&&confirm(`Delete “${n.title}”? This can only be recovered from a backup.`))api.transact('note.delete',{id});}else if(action==='open-chat')openChat();else if(action==='close-chat')closeChat();else if(action==='mode-local')setAssistantMode(true);else if(action==='mode-cloud')setAssistantMode(false);else if(action==='assistant-settings'){closeChat();api.navigate('settings')}return;}
   const choice=e.target.closest('[data-agent-decision]');if(choice){e.preventDefault();decideAgentAction(Number(choice.dataset.messageIndex),choice.dataset.agentDecision);return;}
   const p=e.target.closest('[data-prompt]');if(p){e.preventDefault();const q=p.dataset.prompt;void respondToPrompt(q);}
  });
@@ -137,8 +154,9 @@ function attach(){
  document.addEventListener('submit',e=>{
  if(e.target.id==='note-editor'){e.preventDefault();const f=new FormData(e.target);try{api.transact(editingId?'note.update':'note.create',{id:editingId,title:f.get('title'),body:f.get('body'),tags:f.get('tags')});closeNoteEditor();}catch(err){alert(err.message);}return;}
  if(e.target.id==='companion-preferences-form'){e.preventDefault();const f=new FormData(e.target);api.transact('profile.update',{accent:f.get('accent')||'sage',privacyMode:f.has('privacyMode'),reduceMotion:f.has('reduceMotion')});return;}
- if(e.target.id==='companion-chat-form'){e.preventDefault();const field=$('#companion-prompt');const q=field.value.trim();if(!q)return;field.value='';void respondToPrompt(q);}
+ if(e.target.id==='companion-chat-form'){e.preventDefault();const field=$('#companion-prompt');const q=field.value.trim();if(!q||busy)return;field.value='';void respondToPrompt(q);}
  });
+ window.addEventListener('forward:account-changed',resetConversation);window.addEventListener('forward:data-changed',()=>{if(chatOpen)updateAssistantMode()});
  window.ForwardCompanion.onRender(location.hash.slice(1)||'overview');
 }
 window.ForwardCompanion={renderNotes,onRender,openNoteEditor,openChat,execute};

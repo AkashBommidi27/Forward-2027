@@ -49,7 +49,8 @@ test('Vercel hosting, CI and PWA assets are configured',()=>{
 test('OpenRouter free model guard prevents accidental paid inference',()=>{
  const edge=read('supabase/functions/forward-agent/index.ts');
  assert.match(edge,/OPENROUTER_API_KEY/);
- assert.match(edge,/z-ai\/glm-5\.3:free/);
+ assert.match(edge,/OPENROUTER_MODEL'\)\|\|'openrouter\/free'/);
+ assert.match(edge,/models:\[model,'openrouter\/free'\]/);
  assert.match(edge,/openrouter\/free/);
  assert.match(edge,/Only OpenRouter free models are supported/);
  assert.doesNotMatch(edge,/api\.openai\.com/);
@@ -87,7 +88,7 @@ test('Google sign-in appears near the top of Settings',()=>{
 });
 test('PWA uses network-first resources to avoid permanently stale sign-in UI',()=>{
  const sw=read('sw.js');
- assert.match(sw,/forward-2027-v6/);
+ assert.match(sw,/forward-2027-v7/);
  assert.match(sw,/fetch\(request,\{cache:'no-cache'\}\)/);
  assert.match(sw,/fetch\(request,\{cache:'no-store'\}\)/);
  assert.match(sw,/caches\.match\(request\)/);
