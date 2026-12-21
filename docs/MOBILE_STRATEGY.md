@@ -8,3 +8,7 @@ The HTTPS-hosted PWA can be added to the home screen on iOS/Android browsers tha
 
 ## Phase 3 — Native wrappers (future)
 If required, use Capacitor or a native shell sharing the tested web UI and domain logic, plus native notification and secure keychain APIs. Account sync, background scheduling and push notifications need backend services, permission prompts and platform-specific testing. Do not ship wrappers before privacy, migrations, data synchronization and mobile QA are mature.
+
+## Android notification acceptance
+
+On the production URL in Android Chrome, install from the menu and enable system notifications from Reminders. Test a regular notification, chime and ring while open. Verify Stop ring, permission-denied copy, and calendar file import. Sound volume, vibration, Do Not Disturb and device notification channel settings remain OS-controlled. Close/lock the app: existing reminders are explicitly not guaranteed. To provide app-closed web push, build a server-side scheduler with authenticated per-device subscriptions, VAPID secrets on server, revocation, retry and deduplication. A push notification is not an exact clock alarm. Native Android scheduling and alarm permissions require a separate wrapper/release and device validation. Test installed app update on the same URL; do not reinstall or clear site data.

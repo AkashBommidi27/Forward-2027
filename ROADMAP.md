@@ -19,6 +19,12 @@ Responsive layouts, searchable notes, theme palettes, privacy preferences and ru
 - [ ] Verify authenticated inference against OpenRouter, no-permission refusal, and approval-only writes.
 - [ ] Validate backup restore, logout behavior, session handling and mobile PWA installation.
 
+## Personal workspace and mobile UX — staged increment
+- [x] Dedicated My Space, ideas, project checklists, watchlist, collections, compact Quick Add, mobile navigation and additional palettes (local regression tests).
+- [x] Foreground notification API, sound previews, bounded in-app ring, ongoing recurrence and calendar export (local regression checks).
+- [ ] Physical Android test of install/update, notification permission/sound and offline behavior.
+- [ ] Complete scheduled account-scoped web push; exact alarm-style ringing when closed requires native Android implementation and device permission checks.
+
 ## v0.4.0 — Reliability and mobile (not shipped; issues #2 and #3)
 - [ ] Account deletion, privacy/retention policy and secure shared-device handling.
 - [ ] Per-record sync and deterministic conflict merging, rather than choosing entire snapshots.
