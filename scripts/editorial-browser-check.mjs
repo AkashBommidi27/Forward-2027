@@ -26,6 +26,8 @@ try{
   await page.locator('main[data-ed-page="overview"]').waitFor();
   assert.equal(await page.locator('#nav-main button').count(),8);
   assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
+  assert.equal(await page.locator('.dashboard-column').count(),2);
+  if(width===1440){const gap=await page.evaluate(()=>document.querySelector('.ed-today-habits').getBoundingClientRect().top-document.querySelector('.ed-today-tasks').getBoundingClientRect().bottom);assert.ok(gap>=0&&gap<=20,'desktop dashboard should not leave empty rows');}
   assert.equal(await page.locator('.hero').count(),0);
   for(const name of routes){
    if(name!=='overview'){await page.evaluate(n=>location.hash=n,name);await page.locator('main[data-ed-page="'+name+'"]').waitFor()}

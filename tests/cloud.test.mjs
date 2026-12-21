@@ -88,7 +88,7 @@ test('Google sign-in appears near the top of Settings',()=>{
 });
 test('PWA uses network-first resources to avoid permanently stale sign-in UI',()=>{
  const sw=read('sw.js');
- assert.match(sw,/forward-2027-v11/);
+ assert.match(sw,/forward-2027-v12/);
  assert.match(sw,/fetch\(request,\{cache:'no-cache'\}\)/);
  assert.match(sw,/fetch\(request,\{cache:'no-store'\}\)/);
  assert.match(sw,/caches\.match\(request\)/);

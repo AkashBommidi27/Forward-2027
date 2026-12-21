@@ -126,4 +126,4 @@ An empty/malformed successful OpenRouter response is retried once using the free
 
 ### Mobile dashboard and goals release
 
-The v11 PWA uses the same localStorage and account snapshots; no new database migration is required. Verify the Home and My Goals routes at 320, 390, 768 and 1440px, archive/restore and refresh persistence, goal tracking mode conversion and the Daily Challenge offline route. Check the live installed Android app online after publishing; the browser tests use synthetic guest records, not real-account acceptance.
+The v12 PWA uses the same localStorage and account snapshots; no new database migration is required. Verify the Home and My Goals routes at 320, 390, 768 and 1440px, archive/restore and refresh persistence, goal tracking mode conversion and the Daily Challenge offline route. Check the live installed Android app online after publishing; the browser tests use synthetic guest records, not real-account acceptance.
