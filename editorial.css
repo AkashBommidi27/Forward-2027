@@ -50,3 +50,9 @@ body[data-design="editorial"] .space-toolbar .input {flex:1;min-width:120px}
  body[data-design="editorial"] .space-shortcut .space-symbol {font-size:20px}
  body[data-design="editorial"] .stat-value {font-size:22px}
 }
+body[data-design="editorial"] .topbar-left {min-width:0;flex:1}
+body[data-design="editorial"] .crumb-active {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body[data-design="editorial"] .topbar-right {flex-shrink:0}
+.media-grid .panel {min-width:0}
+.media-grid .panel-head {flex-wrap:wrap}
+.media-grid .select {max-width:100%;min-width:0}
