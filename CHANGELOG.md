@@ -1,3 +1,10 @@
+## [0.3.1] — OpenRouter free LLM integration (2026-12-21)
+
+- Switched hosted agent inference from the paid OpenAI API to OpenRouter.
+- Defaults to `z-ai/glm-5.3:free` and permits `openrouter/free` as an option; no paid-model fallback.
+- Preserves account-scoped context, AI consent settings, server quotas, and confirmation before actions.
+- A private `OPENROUTER_API_KEY` secret must be configured before inference can be tested.
+
 # Changelog
 
 ## [0.2.0] — 2026-12-21
