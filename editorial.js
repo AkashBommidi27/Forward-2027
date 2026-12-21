@@ -12,7 +12,6 @@ function layout(page,main){
   if(day){day.querySelector('.habit-list, .empty')?.remove();day.querySelector('.divider')?.remove();const sub=day.querySelector('.panel-sub');if(sub)sub.textContent='Tasks for your selected day';}
  }
  if(page==='habits')q('.stats-grid .stat-card:first-child')?.remove();
- if(page==='goals')q('.stats-grid .stat-card:last-child')?.remove();
  if(page==='wellness')all('.stats-grid .stat-card').slice(0,3).forEach(n=>n.remove());
  if(page==='journal')remove('.quote-card');
  if(page==='settings')q('[data-action="export-ics"]')?.closest('.settings-row')?.remove();

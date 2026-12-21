@@ -9,9 +9,9 @@ function harness(legacy){
  const el=()=>({style:{},dataset:{},classList:{remove(){},toggle(){},add(){}},append(){},remove(){},addEventListener(){},setAttribute(){},removeAttribute(){},querySelector(){return null},click(){},innerHTML:'',textContent:''});
  const document={body:el(),getElementById(id){if(!elements.has(id))elements.set(id,el());return elements.get(id)},createElement:el,querySelectorAll(){return[]},addEventListener(){}};
  const window={addEventListener(){},dispatchEvent(){},scrollTo(){}};
- const context={document,window,location:{hash:'',protocol:'http:'},navigator:{},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},Date,Intl,URL,structuredClone,crypto:globalThis.crypto,CustomEvent:class{},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},confirm:()=>true,console};
+ const context={document,window,FormData:class{constructor(form){this.values=form.values}entries(){return Object.entries(this.values)}},location:{hash:'',protocol:'http:'},navigator:{},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},Date,Intl,URL,structuredClone,crypto:globalThis.crypto,CustomEvent:class{},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},confirm:()=>true,console};
  // Execute the real application functions while leaving browser-only startup to device smoke tests.
- const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,chooseDesign};})();');
+ const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,renderOverview,renderGoals,goalSummary,focusGoals,planGoals,targetProgress,setGoalFlag,saveEntity,chooseDesign};})();');
  assert.notEqual(code,source,'test hook insertion must match app startup');
  vm.runInNewContext(code,context);
  return {api:window.ForwardAPI, f:window.test, store, elements};
@@ -69,7 +69,35 @@ test('notification system and mobile install remain explicit about app-closed li
 
 test('Streamlined retains distinct progress and daily activity without hero',()=>{
  const h=harness();const before=JSON.stringify(h.api.snapshot());
- const html=h.f.renderEditorialOverview();assert.match(html,/ed-today-tasks/);assert.match(html,/ed-today-habits/);assert.doesNotMatch(html,/My Space|Upcoming reminders|Active projects/);assert.doesNotMatch(html,/class="hero"/);assert.match(html,/Goal progress/);assert.match(html,/Deep work/);
+ const html=h.f.renderEditorialOverview();assert.match(html,/ed-today-tasks/);assert.match(html,/ed-today-habits/);assert.doesNotMatch(html,/My Space|Active projects/);assert.match(html,/Next reminder/);assert.match(html,/Daily Challenge/);assert.equal((html.match(/data-nav="learn"/g)||[]).length,1);assert.doesNotMatch(html,/class="hero"/);assert.match(html,/Goal progress/);assert.match(html,/Deep work/);
  h.f.chooseDesign('editorial');assert.equal(h.store.get('forward2027-design-v1'),'editorial');assert.equal(JSON.stringify(h.api.snapshot()),before);
  h.f.chooseDesign('classic');assert.equal(h.store.get('forward2027-design-v1'),'classic');assert.equal(JSON.stringify(h.api.snapshot()),before);
+});
+
+test('starter goals remain intact; pin, archive, restore and progress survive a reload',()=>{
+ const initial=harness().api.snapshot();initial.goals[0].current=1;initial.tasks=[{id:'keep',title:'Keep this',due:'2027-01-01'}];
+ const h=harness(initial),{f,api,store}=h,ids=initial.goals.map(g=>g.id);
+ ids.slice(0,3).forEach(id=>assert.ok(f.setGoalFlag(id,'focus')));
+ assert.equal(f.focusGoals().length,3);assert.equal(f.setGoalFlag(ids[3],'focus'),false);
+ let home=f.renderOverview();assert.match(home,/Focus goals/);assert.match(home,/Own 2 major engineering deliverables/);
+ assert.ok(f.setGoalFlag(ids[0],'archive'));assert.equal(f.planGoals().length,7);assert.equal(f.focusGoals().length,2);
+ assert.equal(api.snapshot().goals.find(g=>g.id===ids[0]).current,1);assert.equal(api.snapshot().tasks[0].id,'keep');
+ assert.doesNotMatch(f.renderOverview(),/Own 2 major engineering deliverables/);
+ assert.throws(()=>api.transact('goal.increment',{id:ids[0]}),/cannot be incremented/);
+ const reload=harness(JSON.parse(store.get('forward2027-data-v1')));assert.equal(reload.api.snapshot().goals.find(g=>g.id===ids[0]).archived,true);
+ assert.ok(reload.f.setGoalFlag(ids[0],'restore'));assert.equal(reload.f.planGoals().length,8);
+ assert.equal(reload.api.snapshot().goals.find(g=>g.id===ids[0]).current,1);
+});
+test('goal editor can detach auto tracking or re-link a habit without changing historical check-ins',()=>{
+ const initial=harness().api.snapshot();initial.checkins={'2027-01-04':{habits:['h_strength']},'2027-01-06':{habits:['h_strength']}};
+ const h=harness(initial),{f,api}=h;const health=api.snapshot().goals.find(g=>g.id==='g_health');
+ assert.equal(f.targetProgress(health),2);
+ const form=(values,id='g_health')=>({dataset:{kind:'goal',id},values});
+ f.saveEntity(form({title:'Train consistently',category:'health',target:'50',unit:'sessions',current:'2',deadline:'',tracking:'manual',nextStep:'Schedule the next session',why:'Build a routine'}));
+ const manual=api.snapshot().goals.find(g=>g.id==='g_health');assert.equal(manual.current,2);assert.equal(manual.autoHabit,undefined);assert.equal(manual.nextStep,'Schedule the next session');
+ assert.equal(manual.deadline,'');
+ f.saveEntity(form({title:'Train consistently',category:'health',target:'50',unit:'sessions',deadline:'2027-12-31',tracking:'habit:h_strength',nextStep:'',why:''}));
+ assert.equal(f.targetProgress(api.snapshot().goals.find(g=>g.id==='g_health')),2);assert.equal(api.snapshot().checkins['2027-01-04'].habits[0],'h_strength');
+ f.saveEntity(form({title:'<script>alert(1)</script>',category:'skills',target:'3',unit:'tasks',tracking:'manual',current:'1',deadline:'',nextStep:'<img src=x>',why:''},''));
+ assert.match(f.renderGoals(),/&lt;script&gt;/);assert.doesNotMatch(f.renderGoals(),/<script>/);assert.match(f.renderGoals(),/&lt;img src=x&gt;/);
 });

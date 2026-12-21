@@ -33,6 +33,10 @@ Responsive layouts, searchable notes, theme palettes, privacy preferences and ru
 - [x] Bounded read-only recovery for empty or malformed free-model responses (synthetic tests).
 - [ ] Real signed-in inference acceptance and selection of preferred layout.
 
+## Mobile dashboard and goal management
+- [x] Shared type scale, Home dashboard, editable targets and progress sources, reversible archiving and up to three focus pins; synthetic state regression tests.
+- [ ] Confirm mobile visual comfort, account sync and PWA refresh on the user's physical Android phone.
+
 ## v0.4.0 — Reliability and mobile (not shipped; issues #2 and #3)
 - [ ] Account deletion, privacy/retention policy and secure shared-device handling.
 - [ ] Per-record sync and deterministic conflict merging, rather than choosing entire snapshots.

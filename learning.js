@@ -75,6 +75,6 @@ document.addEventListener('click',e=>{
 window.addEventListener('forward:account-changed',()=>{previewChoice=null;notice='';++statusEpoch;if(location.hash==='#learn')api().refresh()});
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='forward:open-challenge')api().navigate('learn')});
 let lastDay=Q.dayNow();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&location.hash==='#learn'){const now=Q.dayNow();if(now!==lastDay){lastDay=now;api().refresh()}else void refreshStatus()}});
-window.ForwardLearning={render,disablePushForSignOut,onRender(page){if(page==='learn')void refreshStatus();if(page==='overview'){const h=document.querySelector('#main .page-heading');if(h&&!h.querySelector('[data-nav="learn"]')){const b=document.createElement('button');b.className='btn btn-outline btn-small learn-shortcut';b.dataset.nav='learn';b.textContent='Daily Challenge';h.append(b)}}}};
+window.ForwardLearning={render,disablePushForSignOut,onRender(page){if(page==='learn')void refreshStatus()}};
 if(location.hash==='#learn'||!location.hash||location.hash==='#overview')api().refresh();
 })();

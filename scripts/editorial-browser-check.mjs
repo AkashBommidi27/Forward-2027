@@ -25,7 +25,7 @@ try{
   await page.goto(origin+'/?design=streamlined');
   await page.locator('main[data-ed-page="overview"]').waitFor();
   assert.equal(await page.locator('#nav-main button').count(),8);
-  assert.equal(await page.locator('.streamlined-stats .stat-card').count(),2);
+  assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
   assert.equal(await page.locator('.hero').count(),0);
   for(const name of routes){
    if(name!=='overview'){await page.evaluate(n=>location.hash=n,name);await page.locator('main[data-ed-page="'+name+'"]').waitFor()}
@@ -33,14 +33,36 @@ try{
    assert.ok(dimensions.doc<=dimensions.viewport+2,name+' page overflow at '+width+' '+JSON.stringify(dimensions));
    assert.ok(dimensions.main<=dimensions.mainWidth+2,name+' main overflow at '+width+' '+JSON.stringify(dimensions));
   }
+  if(width<800){
+   await page.evaluate(()=>location.hash='learn');await page.locator('.learn-option').first().waitFor();
+   assert.ok(await page.locator('.learn-option').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16),'readable daily question options');
+   await page.evaluate(()=>location.hash='goals');await page.locator('.managed-goal').first().waitFor();
+   assert.ok(await page.locator('.managed-goal h2').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=18),'readable goal titles');
+   assert.ok(await page.locator('.goal-action').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=14),'readable goal actions');
+  }
   if(width===390){
    await page.evaluate(()=>{const now=new Date(),due=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');for(let i=0;i<13;i++)window.ForwardAPI.transact('task.create',{title:'Synthetic task '+i,due,priority:'normal'})});
    await page.evaluate(()=>location.hash='overview');await page.locator('main[data-ed-page="overview"]').waitFor();
    assert.equal(await page.locator('.ed-today-tasks .task-item').count(),4);
    const snap=await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot()));
-   await page.goto(origin+'/?design=classic');await page.locator('.hero').waitFor();
+   await page.goto(origin+'/?design=classic');await page.locator('.dashboard-classic').waitFor();
    assert.equal(await page.locator('#nav-main button').count(),8);
    assert.equal(await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot())),snap);
+   assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
+   await page.goto(origin+'/?design=classic#goals');await page.locator('.managed-goal').first().waitFor();
+   const goal=page.locator('[data-goal-id="g_health"]');
+   await goal.locator('[data-action="modal"]').click();await page.locator('#f_tracking').waitFor();assert.equal(await page.inputValue('#f_tracking'),'habit:h_strength');assert.ok(await page.locator('#f_current').isDisabled());
+   await page.selectOption('#f_tracking','manual');assert.ok(await page.locator('#f_current').isEnabled());await page.fill('#f_title','My own fitness goal');await page.fill('#f_target','12');await page.fill('#f_current','2');await page.fill('#f_nextStep','Book next session');await page.locator('#entity-form button[type=submit]').click();
+   assert.equal(await goal.locator('h2').innerText(),'My own fitness goal');
+   await goal.locator('[data-action="goal-focus"]').click();
+   await page.evaluate(()=>location.hash='overview');await page.locator('.dash-goals').waitFor();assert.match(await page.locator('.dash-goals').innerText(),/My own fitness goal/);
+   await page.locator('.dash-goals [data-nav="goals"]').click();await goal.locator('[data-action="goal-archive"]').click();assert.equal(await goal.count(),0);
+   await page.locator('[data-status="archived"]').click();await goal.waitFor();assert.match(await goal.innerText(),/2 \/ 12/);
+   await page.reload();await page.locator('[data-status="archived"]').click();await goal.locator('[data-action="goal-restore"]').click();
+   await page.locator('[data-status="active"]').click();await goal.waitFor();assert.match(await goal.innerText(),/My own fitness goal/);
+   await page.getByRole('button',{name:'New goal',exact:true}).click();await page.fill('#f_title','Synthetic goal');await page.fill('#f_target','1');await page.fill('#f_current','0');await page.locator('#entity-form button[type=submit]').click();
+   const created=page.locator('.managed-goal').filter({has:page.getByRole('heading',{name:'Synthetic goal',exact:true})});await created.locator('[data-action="increment-goal"]').click();await page.locator('[data-status="completed"]').click();await created.waitFor();
+   page.once('dialog',dialog=>dialog.accept());await created.locator('[data-action="delete"]').click();assert.equal(await created.count(),0);
    await page.goto(origin+'/?design=editorial#space');await page.locator('main[data-ed-page="space"]').waitFor();
    await page.getByRole('button',{name:'Files',exact:true}).click();await page.locator('#record-start').waitFor();
    assert.ok(await page.locator('#save-media').isDisabled());
@@ -50,14 +72,26 @@ try{
    await page.waitForTimeout(1300);await page.locator('#record-stop').click();await page.locator('#media-staged audio').waitFor();
    await page.locator('#open-agent').click();await page.locator('#assistant-mic').waitFor();await page.locator('#assistant-speak').waitFor();
   }
+  await page.goto(origin+'/?design=classic#overview');await page.locator('.dashboard-classic').waitFor();
+  for(const route of ['overview','goals','learn']){
+   if(route!=='overview'){await page.evaluate(n=>location.hash=n,route);await page.locator(route==='goals'?'.goal-list':'.learn-question').waitFor()}
+   const dims=await page.evaluate(()=>({w:innerWidth,doc:document.documentElement.scrollWidth,main:document.querySelector('main').scrollWidth,mw:document.querySelector('main').clientWidth}));
+   assert.ok(dims.doc<=dims.w+2&&dims.main<=dims.mw+2,'Classic '+route+' overflow at '+width+' '+JSON.stringify(dims));
+  }
+  if(width===390){
+   await page.evaluate(()=>{const d=window.ForwardAPI.snapshot();d.profile.theme='light';localStorage.setItem('forward2027-data-v1',JSON.stringify(d))});
+   await page.goto(origin+'/?design=streamlined#overview');await page.locator('.dashboard-compact').waitFor();assert.equal(await page.locator('body').getAttribute('data-theme'),'light');
+   const dims=await page.evaluate(()=>({w:innerWidth,doc:document.documentElement.scrollWidth}));assert.ok(dims.doc<=dims.w+2,'light dashboard overflow');
+   await page.evaluate(()=>location.hash='goals');await page.locator('.goal-list').waitFor();assert.ok(await page.locator('.managed-goal h2').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=18));
+  }
   assert.deepEqual(errors,[],'no script failures at '+width);
-  await context.close();console.log('Streamlined routes passed at '+width+'px');
+  await context.close();console.log('Streamlined routes and Classic Home/Goals/Challenge passed at '+width+'px');
  }
  const offline=await browser.newContext({viewport:{width:390,height:844}});await offline.route('https://cdn.jsdelivr.net/**',r=>r.abort());
  const page=await offline.newPage();await page.goto(origin+'/?design=streamlined');
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:15000});
  await offline.setOffline(true);await page.reload();await page.locator('main[data-ed-page="overview"]').waitFor();
- assert.equal(await page.locator('.streamlined-stats .stat-card').count(),2);
+ assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
  await page.evaluate(()=>location.hash='learn');await page.locator('.learn-option').first().waitFor();assert.equal(await page.locator('.learn-option').count(),4);
  await offline.close();console.log('Offline cached Streamlined shell and challenge passed');
  const learningContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await learningContext.route('https://cdn.jsdelivr.net/**',r=>r.abort());
