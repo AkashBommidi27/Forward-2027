@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased] — Empty free-model recovery
+
+- The Edge Function automatically retries an empty or malformed successful free-model response once using a simpler, read-only prompt and a larger low-reasoning output budget. No paid models, expanded data sharing, or additional app actions.
+- Logs only allowlisted finish reasons and attempt type; no prompt or answer content. Explicit refusals and provider rate-limit/access errors are not retried.
+
 ## [Unreleased] — Focused Editorial workspace
 
 - Editorial only: four destinations, Today task/habit tabs, My Space category tabs including Notes, and a compact More directory. Removed repeated dashboard previews, promotional copy, extra breadcrumbs and duplicate global actions.

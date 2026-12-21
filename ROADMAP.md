@@ -30,6 +30,7 @@ Responsive layouts, searchable notes, theme palettes, privacy preferences and ru
 - [x] Editorial-focused navigation, daily action tabs, compact record lists and separated feature views; Classic remains unchanged.
 - [ ] Verify the focused Editorial navigation and installation on physical Android hardware.
 - [x] Dynamic free-only inference routing, actionable errors and explicit Local mode (regression-tested).
+- [x] Bounded read-only recovery for empty or malformed free-model responses (synthetic tests).
 - [ ] Real signed-in inference acceptance and selection of preferred layout.
 
 ## v0.4.0 — Reliability and mobile (not shipped; issues #2 and #3)

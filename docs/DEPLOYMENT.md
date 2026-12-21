@@ -120,3 +120,6 @@ Documentation: https://supabase.com/docs/guides/auth/social-sign-in/auth-google
 ### My Space and Android reminder increment
 
 No new environment variables, migrations or secrets. Confirm old guest backup compatibility, account snapshot preservation, all workspace item CRUD, compact phone navigation and update from the existing Vercel URL. Use Reminders → Enable alerts / Send test notification and test ring on a physical Android phone. The PWA remains foreground-only for scheduled reminders; the existing calendar export provides a separate calendar alert path, not web push.
+
+### Free-model recovery
+An empty/malformed successful OpenRouter response is retried once using the free router, a plain-text prompt and low reasoning effort. Fallback replies are read-only; no expanded context or paid route. Provider rate limits, access failures and content refusals are not retried. Each app request can therefore use up to two provider requests. Logs contain only known finish reasons and attempt labels, not user content.
