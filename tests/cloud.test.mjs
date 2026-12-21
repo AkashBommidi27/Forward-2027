@@ -71,3 +71,10 @@ test('account recovery supports reset email and verified-password update',()=>{
  assert.match(cloud,/updateUser\(\{password:nextPassword\}\)/);
  assert.match(cloud,/nextPassword!==confirmPassword/);
 });
+
+test('Google OAuth sign-in uses the browser origin, not a hardcoded custom domain',()=>{
+ const cloud=read('cloud.js');
+ assert.match(cloud,/id="forward-google-signin"/);
+ assert.match(cloud,/signInWithOAuth\(\{provider:'google'/);
+ assert.match(cloud,/redirectTo:location\.origin\+location\.pathname/);
+});

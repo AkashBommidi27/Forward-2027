@@ -107,3 +107,21 @@ These are public config values, **not** confidential keys. The expected Pages UR
 6. Preserve confirmed accounts; repeated signup does not create a fresh new user. Use password sign-in or a recovery link instead of deleting accounts.
 
 Supabase dashboard access and secret-bearing SMTP configuration must be performed by an authorized project owner. Our connected database tools do not expose Auth SMTP settings. Do not disable email confirmation merely to bypass mail delivery.
+
+
+## Google sign-in without a custom domain (recommended)
+
+A custom domain or SMTP subscription is **not required** for Google OAuth. FORWARD uses its existing Vercel HTTPS URL and Supabase's Google OAuth callback. Until Google provider credentials are configured, the new Google button will fail, so finish these steps before user testing.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create/select a project and visit [Google Auth Platform](https://console.cloud.google.com/auth/overview).
+2. Set up the application's brand, choose **External** audience (or your own test users), and request only basic `openid`, email, and profile scopes. In **Testing**, add the Google account(s) that should sign in.
+3. In [Google OAuth Clients](https://console.cloud.google.com/auth/clients), create a client with type **Web application**. Under **Authorized JavaScript origins**, enter `https://forward-2027.vercel.app`.
+4. Under **Authorized redirect URIs**, enter **exactly** `https://wyhejfjtnsqrijwhgcra.supabase.co/auth/v1/callback`. This is the Google → Supabase callback, **not** the Vercel URL.
+5. Copy the client ID and secret **directly** into [Supabase → Authentication → Providers → Google](https://supabase.com/dashboard/project/wyhejfjtnsqrijwhgcra/auth/providers). Enable the provider and save. Do not paste the secret in a public repository or chat.
+6. In [Supabase Auth URL Configuration](https://supabase.com/dashboard/project/wyhejfjtnsqrijwhgcra/auth/url-configuration), set **Site URL** to `https://forward-2027.vercel.app` and add `https://forward-2027.vercel.app` to redirect URLs.
+7. On FORWARD, open Settings → Accounts and select **Continue with Google**. Verify the app returns authenticated and synced. Repeat with the same Google account on a second device.
+8. If a prior email/password account contains records, export a JSON backup before changing the login method. Confirm whether the Google identity links to the existing user ID before relying on existing cloud records.
+
+**What Google OAuth does not solve:** password-reset emails for email/password accounts still require SMTP; Google account password recovery takes place through Google, not FORWARD. Google OAuth does not require SMTP for new Google-only users. When the Google OAuth app uses Testing mode, only test users can sign in. For a broader audience, review Google Auth Platform publication requirements.
+
+Documentation: https://supabase.com/docs/guides/auth/social-sign-in/auth-google
