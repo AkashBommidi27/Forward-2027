@@ -1,38 +1,36 @@
 # FORWARD 2027 — Roadmap
 
+The repository separates **deployed infrastructure** from features proven end-to-end. See [production acceptance #7](https://github.com/AkashBommidi27/Forward-2027/issues/7) for outstanding verification.
+
 ## v0.1.0 — Offline-first baseline (shipped)
-Goals, habit tracker, journal, wellness, finance, planning, focus and local backups.
+Goals, habit tracker, journal, wellness, finance, planner, focus and private local backups.
 
 ## v0.2.0 — Responsive Notes and Companion (shipped)
-Responsive tablet/phone layouts, a searchable notes workspace, theme palettes, privacy settings and offline command assistant.
+Responsive layouts, searchable notes, theme palettes, privacy preferences and rule-based offline assistant.
 
-## v0.3.0 — Cloud and LLM integration (code prepared; backend deployment pending)
-- [x] Public config injection in a deployable static build.
-- [x] Email sign-up, sign-in and email-link UI using Supabase Auth SDK.
-- [x] Account-specific local caching and server-synchronized snapshot adapter.
-- [x] RLS migration with revision-checked writes and conflict handling.
-- [x] Pending offline-change tracking, account isolation and consent toggles.
-- [x] Supabase Edge Function source for authenticated, cost-limited AI queries.
-- [x] Validated AI action proposals with explicit approval gates.
-- [x] Vercel config and GitHub Pages workflow with public build variables.
-- [ ] Provision live Supabase database and apply migration.
-- [ ] Deploy Edge Function and configure model API key and allowed origins.
-- [ ] Deploy and verify reachable HTTPS site on phone and laptop.
-- [ ] Complete real multi-device / cross-account security acceptance tests.
+## v0.3.x — Cloud account and LLM integration (infrastructure deployed; acceptance incomplete)
+- [x] Vercel production website connected to GitHub `main` and automatic deployments.
+- [x] Dedicated Supabase project, initial migration, RLS and conflict-aware snapshot RPC.
+- [x] Account-scoped local caches, offline pending changes, consent controls and Google sign-in UI.
+- [x] Supabase Edge Function deployed with an OpenRouter free-model adapter and approval-only proposed actions.
+- [x] Auth recovery UI, Google account chooser and a service-worker update strategy.
+- [ ] Confirm Google OAuth client and Supabase provider configuration with a full real sign-in/return.
+- [ ] Verify same-account data sync on two physical devices, isolation across accounts, and conflict recovery.
+- [ ] Verify authenticated inference against OpenRouter, no-permission refusal, and approval-only writes.
+- [ ] Validate backup restore, logout behavior, session handling and mobile PWA installation.
 
-## v0.4.0 — Reliability and notifications (not shipped)
-- [ ] Per-entity storage and data migration from JSON snapshots, true conflict merges.
-- [ ] Push subscriptions, scheduler, notification preferences and delivery audit.
-- [ ] Comprehensive browser E2E testing, accessibility audit, iOS/Android device matrix.
-- [ ] Full account deletion and data retention controls.
-- [ ] Improved auth recovery and secure shared-device handling.
+## v0.4.0 — Reliability and mobile (not shipped; issues #2 and #3)
+- [ ] Account deletion, privacy/retention policy and secure shared-device handling.
+- [ ] Per-record sync and deterministic conflict merging, rather than choosing entire snapshots.
+- [ ] Push delivery backend, scheduler, timezone diagnostics and app-closed reminders.
+- [ ] Automated browser E2E coverage, accessibility audit and real device matrix.
+- [ ] Reliable SMTP for public email/password accounts, if that sign-in path remains offered.
 
-## v0.5.0 — Rich AI agent (not shipped)
-- [ ] Multi-step task planning and safer delegated tool execution with audit history and undo.
-- [ ] User-selected context retrieval and explicit record-sharing preview.
-- [ ] Personalized weekly planning, pattern detection and smart review prompts.
-- [ ] Tool-specific permissions and higher-risk action approvals.
-- [ ] Optional long-term preferences and multi-device conversation history.
+## v0.5.0 — Audited AI agent (not shipped; issue #4)
+- [ ] Multi-step planning, tool-specific approvals, receipts, audit history and undo.
+- [ ] Explicit preview of selected records before sharing with any model provider.
+- [ ] Cross-account and prompt-injection integration tests, personalization and conversational history.
+- [ ] Operational limits and provider privacy controls for free/paid models.
 
-## Future — Native clients (not shipped)
-Shared web UI packaged in Android/iOS wrappers only after secure mobile QA, background notification requirements and app-store compliance are understood.
+## Future — Native apps
+Native Android/iOS wrappers remain optional after mobile and notification requirements have been established. The canonical live platform is the Vercel-hosted PWA, not GitHub Pages.
