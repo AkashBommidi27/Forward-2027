@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased] — Personal workspace and mobile usability
+
+- Added My Space for typed ideas, projects with persistent checklist completion, watchlist and named collections, including idea-to-project promotion that keeps the idea.
+- Clickable My Space, compact focus navigation and Quick Add, mobile bottom navigation, semantic colors and Berry/Amber accent options.
+- Added service-worker notifications, opt-in session sound previews, bounded in-app ring and date-independent reminders; recurring reminders continue until paused/deleted. Calendar export uses device-local scheduled times.
+- Installation guidance and an update-ready notice retain the same URL and service-worker cache v6. Native alarms and scheduled background push remain unshipped.
+- Preserved version-1 storage and account snapshot contract; no new backend or third-party dependencies.
+
 ## [0.3.2] — Quiet Momentum UI refinement (2026-12-21)
 
 - Added a dedicated design-system stylesheet: cleaner typography, calmer dark/light palettes, restrained accents, consistent spacing, larger readable form and navigation labels.

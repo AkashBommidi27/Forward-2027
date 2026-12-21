@@ -116,3 +116,7 @@ A custom domain or SMTP subscription is **not required** for Google OAuth. FORWA
 **What Google OAuth does not solve:** password-reset emails for email/password accounts still require SMTP; Google account password recovery takes place through Google, not FORWARD. Google OAuth does not require SMTP for new Google-only users. When the Google OAuth app uses Testing mode, only test users can sign in. For a broader audience, review Google Auth Platform publication requirements.
 
 Documentation: https://supabase.com/docs/guides/auth/social-sign-in/auth-google
+
+### My Space and Android reminder increment
+
+No new environment variables, migrations or secrets. Confirm old guest backup compatibility, account snapshot preservation, all workspace item CRUD, compact phone navigation and update from the existing Vercel URL. Use Reminders → Enable alerts / Send test notification and test ring on a physical Android phone. The PWA remains foreground-only for scheduled reminders; the existing calendar export provides a separate calendar alert path, not web push.

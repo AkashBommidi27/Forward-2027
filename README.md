@@ -20,6 +20,8 @@ The default interface combines precise workspace navigation, calm low-noise surf
 | Daily habits and consistency views | Working locally |
 | Planner, tasks and reminders | Working locally |
 | Notes: search, tags, pin, edit and delete | Working locally |
+| My Space: ideas, projects with checklists, watchlist and personal collections | Local-first; included in existing backups/account snapshots |
+| Reminders with phone notifications and optional in-app chime/ring | App-open only; background push not shipped |
 | Journal and weekly reviews | Working locally |
 | Wellness, finance and focus timer | Working locally |
 | Light/dark/system themes and accent colors | Working locally |
@@ -27,9 +29,19 @@ The default interface combines precise workspace navigation, calm low-noise surf
 | Deterministic offline command assistant | Working locally |
 | Account-specific sync and Google OAuth UI | Supabase backend deployed; **OAuth and two-device acceptance pending** |
 | AI assistant with opt-in data sharing and approval gates | OpenRouter Edge Function deployed; **real inference unverified** |
-| Native iOS/Android store apps, push notifications | **Not shipped** |
+| Native iOS/Android store apps, app-closed push notifications | **Not shipped** |
 
 <img src="docs/images/mobile.png" alt="FORWARD responsive phone preview" width="320" />
+
+## My Space and mobile
+
+- Capture an idea in **My Space → Ideas**; promote a promising idea into a project without deleting the original.
+- Use **Projects** for outcomes, status, target dates, next steps and a checklist. Use **Watchlist** for films, series, books and courses, and **Collections** for named personal lists (e.g. travel, purchases, resources).
+- Quick Add provides the same entry points; the mobile bottom navigation makes Home, Planner and My Space immediately accessible.
+- Install through Android Chrome's menu (Install app / Add to Home screen). Keep using the same HTTPS URL; open online and restart or refresh after saving edits to pick up a new release.
+- Reminders support dates outside 2027. Recurrences continue until paused or deleted. Phone alerts use the service-worker notification method; enable permission on the device. Test chime/ring to unlock audio for the current open session. Ring stops after 15 seconds or on Stop ring. Android controls system sound and permission; closed-app push and exact alarms are not implemented. Export to calendar for external notifications, or use Android Clock for a critical alarm.
+
+The additive `workspaceItems` records share the existing v1 storage/backup and account snapshot path; they are not shared with the LLM. Real multi-device and Android device acceptance are still outstanding.
 
 ## Local development
 

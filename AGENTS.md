@@ -86,3 +86,10 @@ Build a dependable, private, engaging personal growth companion for 2027 and bey
 - Preserve separately tuned dark/light themes and accent personalization. Check readable text, focus states, keyboard actions and at least 320, 390, 768 and 1440px viewports.
 - Every shipped stylesheet must be listed in `index.html`, `scripts/build.mjs`, and the PWA `sw.js` cache. Bump the service-worker version when changing precached asset lists.
 - The design layer must not change Supabase auth, offline storage, application behavior or consent handling. See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+
+## My Space and mobile increment
+
+- `workspaceItems` is an additive v1 array of typed idea/project/watch/collection records. Preserve old snapshots and notes. Checklist edits preserve matching completion; promotion keeps the original idea.
+- Keep workspace data outside LLM context unless separately consented and reviewed. The existing snapshot sync handles the new field; no database schema migration is required.
+- Reminders now allow any valid calendar date and recur until paused/deleted. System notification delivery uses service worker registration when available. Chime/ring only while open after user-enabled audio; never claim guaranteed device sound, app-closed push or native exact alarms.
+- Keep the canonical PWA URL; updates must not forcibly refresh unsaved edits. Real Android acceptance remains a separate requirement.
