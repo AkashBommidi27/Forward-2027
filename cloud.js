@@ -193,7 +193,7 @@ function attach(){
        .catch(err=>{googleButton.disabled=false;toast(err.message||'Google sign-in failed. Enable the Google provider in Supabase.',true);});
      return;
    }
-   if(e.target.closest('#sync-logout')){if((dirty||blocked)&&!confirm('Unsynced edits may remain only in this browser. Export a backup before signing out. Continue?'))return;void client?.auth.signOut();return;}
+   if(e.target.closest('#sync-logout')){if((dirty||blocked)&&!confirm('Unsynced edits may remain only in this browser. Export a backup before signing out. Continue?'))return;void (async()=>{await window.ForwardLearning?.disablePushForSignOut();await client?.auth.signOut()})().catch(e=>toast(e.message||'Sign out failed. Please retry.',true));return;}
    if(e.target.closest('#sync-refresh')){if(dirty||blocked)return toast('Save or resolve changes before refreshing.',true);void refreshRemote().then(()=>toast('Cloud checked.')).catch(x=>toast(x.message,true));return;}
    if(e.target.closest('#sync-resolve')){void resolveConflict().catch(x=>toast(x.message,true));return;}
  });
@@ -244,6 +244,20 @@ const files={
  async download(name){if(!fileKeyOK(name))throw Error('Invalid file.');return fileOperation((bucket,id)=>bucket.download(id+'/'+name))},
  async remove(name){if(!fileKeyOK(name))throw Error('Invalid file.');return fileOperation((bucket,id)=>bucket.remove([id+'/'+name]))}
 };
-window.ForwardCloud={enabled:()=>active,ready:()=>ready,signedIn:()=>!!user,email:()=>user?.email||'',askAgent,files,onRender:page=>{if(page==='settings')refreshPanel()},flush,refresh:refreshRemote};
+// Only explicit device enrollment registers a Web Push endpoint; no AI access.
+const dailyPush={
+ async status(endpoint){if(!client||!user||!endpoint)return false;const epoch=currentAccountEpoch,id=user.id;const {data,error}=await client.from('forward_daily_push').select('endpoint').eq('endpoint',endpoint).eq('user_id',id).maybeSingle();if(epoch!==currentAccountEpoch||user?.id!==id)return false;if(error)throw error;return !!data},
+ async enroll(subscription){
+  if(!client||!user)throw Error('Sign in to enable background notifications.');
+  const id=user.id,epoch=currentAccountEpoch;
+  await ensureSaved();if(epoch!==currentAccountEpoch||user?.id!==id)throw Error('Account changed.');
+  const {endpoint,keys}=subscription.toJSON();
+  if(!/^https:\/\/fcm\.googleapis\.com\/fcm\/send\/[A-Za-z0-9_:%.-]+$/.test(endpoint)||!keys?.p256dh||!keys?.auth)throw Error('Use Android Chrome for background push, or calendar reminders.');
+  const {error}=await client.from('forward_daily_push').upsert({endpoint,user_id:id,p256dh:keys.p256dh,auth:keys.auth},{onConflict:'endpoint'});
+  if(epoch!==currentAccountEpoch||user?.id!==id)throw Error('Account changed.');if(error)throw error;
+ },
+ async remove(endpoint){if(!client||!user||!endpoint)return;const id=user.id;const {error}=await client.from('forward_daily_push').delete().eq('endpoint',endpoint).eq('user_id',id);if(error)throw error;}
+};
+window.ForwardCloud={enabled:()=>active,ready:()=>ready,signedIn:()=>!!user,email:()=>user?.email||'',askAgent,files,dailyPush,onRender:page=>{if(page==='settings')refreshPanel()},flush,refresh:refreshRemote};
 if(!window.__FORWARD_TEST__){attach();void init().catch(e=>{ready=true;status('Cloud connection error','error');toast(e.message,true)})}
 })();
