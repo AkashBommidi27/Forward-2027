@@ -216,6 +216,34 @@ async function init(){
  setInterval(()=>{if(user){if(dirty)void flush();else void refreshRemote().catch(()=>{})}},25000);
  window.addEventListener('online',()=>{if(user){if(dirty)void flush();else void refreshRemote().catch(()=>{})}});
 }
-window.ForwardCloud={enabled:()=>active,ready:()=>ready,signedIn:()=>!!user,email:()=>user?.email||'',askAgent,onRender:page=>{if(page==='settings')refreshPanel()},flush,refresh:refreshRemote};
+// All storage access remains authenticated; object keys only address the active account.
+const FILE_LIMIT=6*1024*1024;
+const fileTypes=Object.freeze({'pdf':'application/pdf','png':'image/png','jpg':'image/jpeg','jpeg':'image/jpeg','webp':'image/webp','gif':'image/gif','txt':'text/plain','csv':'text/csv','docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','webm':'audio/webm','m4a':'audio/mp4','mp4':'audio/mp4','ogg':'audio/ogg','mp3':'audio/mpeg','wav':'audio/wav','aac':'audio/aac','flac':'audio/flac'});
+const fileMime=name=>{const ext=String(name).split('.').pop().toLowerCase();return Object.hasOwn(fileTypes,ext)?fileTypes[ext]:''};
+const fileKeyOK=name=>typeof name==='string'&&/^[a-f0-9-]{36}__[a-z]+__[A-Za-z0-9_-]{1,80}__[A-Za-z0-9_.-]{1,120}$/.test(name)&&!name.includes('..');
+async function fileOperation(fn){
+ if(!client||!user)throw Error('Sign in to access private files.');
+ const epoch=currentAccountEpoch,id=user.id,bucket=client.storage.from('forward-files');
+ const {data,error}=await fn(bucket,id);
+ if(epoch!==currentAccountEpoch||id!==user?.id)throw Error('Account changed. Please try again.');
+ if(error)throw error;
+ return data;
+}
+const files={
+ limit:FILE_LIMIT,mime:fileMime,
+ async list(offset=0){return fileOperation((bucket,id)=>bucket.list(id,{limit:50,offset,sortBy:{column:'created_at',order:'desc'}}))},
+ async upload(file,link='none:unlinked'){
+  const mime=fileMime(file?.name),base=String(file?.name||'').replace(/[^A-Za-z0-9_.-]/g,'_').replace(/\.{2,}/g,'.').slice(-120);
+  const [kind,record]=String(link).split(':');
+  if(!mime||!file?.size||file.size>FILE_LIMIT)throw Error('Choose a supported file up to 6 MB.');
+  if(!['none','idea','project','watch','collection','note','task','journal'].includes(kind)||!/^[A-Za-z0-9_-]{1,80}$/.test(record)||record.includes('__'))throw Error('Invalid linked record.');
+  const key=crypto.randomUUID()+'__'+kind+'__'+record+'__'+base;
+  if(!fileKeyOK(key))throw Error('Invalid file name.');
+  return fileOperation((bucket,id)=>bucket.upload(id+'/'+key,file,{contentType:mime,cacheControl:'0',upsert:false}));
+ },
+ async download(name){if(!fileKeyOK(name))throw Error('Invalid file.');return fileOperation((bucket,id)=>bucket.download(id+'/'+name))},
+ async remove(name){if(!fileKeyOK(name))throw Error('Invalid file.');return fileOperation((bucket,id)=>bucket.remove([id+'/'+name]))}
+};
+window.ForwardCloud={enabled:()=>active,ready:()=>ready,signedIn:()=>!!user,email:()=>user?.email||'',askAgent,files,onRender:page=>{if(page==='settings')refreshPanel()},flush,refresh:refreshRemote};
 if(!window.__FORWARD_TEST__){attach();void init().catch(e=>{ready=true;status('Cloud connection error','error');toast(e.message,true)})}
 })();

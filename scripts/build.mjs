@@ -2,7 +2,7 @@ import { mkdir, copyFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 const dest = new URL('../dist/', import.meta.url).pathname;
 await mkdir(dest, { recursive: true });
-const assets = ['index.html', 'app.css', 'enhancements.css', 'design-system.css', 'editorial.css','editorial.js', 'app.js', 'companion.js', 'cloud.js', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const assets = ['index.html', 'app.css', 'enhancements.css', 'design-system.css', 'editorial.css','editorial.js', 'app.js', 'companion.js', 'cloud.js', 'media.js', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 for(const file of assets) await copyFile(new URL(`../${file}`, import.meta.url), join(dest, file));
 const url = process.env.SUPABASE_URL?.trim() ?? '';
 const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ?? '';
