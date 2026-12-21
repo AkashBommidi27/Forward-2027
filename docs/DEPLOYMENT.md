@@ -7,7 +7,7 @@
 1. A Supabase project, its **project URL** and **publishable API key** (both safe for the frontend).
 2. The migration at `supabase/migrations/20261221000100_forward_cloud.sql` applied to that project.
 3. The `forward-agent` Edge Function deployed to that project.
-4. A **server-side** `OPENAI_API_KEY` Supabase Edge Function secret and a supported `OPENAI_MODEL` (default `gpt-4.1-mini`). OpenAI usage may cost money. **Never** expose this key in browser JavaScript or GitHub.
+4. A **server-side** `OPENROUTER_API_KEY` Supabase Edge Function secret and optional `OPENROUTER_MODEL` (default `z-ai/glm-5.3:free`). Only models ending in `:free` or `openrouter/free` are accepted. Free usage is rate limited and provider availability can change. **Never** expose this key in browser JavaScript or GitHub.
 5. An HTTPS deployment (Vercel or GitHub Pages) with public build variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
 6. Correct authentication redirect URLs and Edge Function allowed origins. Once deployed, complete a real two-device sync test.
 
@@ -35,8 +35,8 @@ supabase functions deploy forward-agent --project-ref YOUR_SUPABASE_PROJECT_REF
 
 In **Supabase Edge Functions → Secrets**, set these server-side values (values are **not** checked into Git):
 
-- `OPENAI_API_KEY` — your server-side OpenAI API key.
-- `OPENAI_MODEL` — optional, defaults to `gpt-4.1-mini`.
+- `OPENROUTER_API_KEY` — create a key at https://openrouter.ai/settings/keys and save it only in Supabase Edge Function secrets.
+- `OPENROUTER_MODEL` — optional, defaults to `z-ai/glm-5.3:free`. You can use `openrouter/free` to route to another free model.
 - `ALLOWED_ORIGINS` — comma-separated HTTPS origins, e.g. your Vercel project URL, custom domain, and/or GitHub Pages origin.
 - `SUPABASE_PUBLISHABLE_KEY` — the project's public publishable key **if the function environment does not provide a compatible key automatically**. The endpoint validates each caller's Supabase access token with Auth and reads through RLS. Never use a service-role key here.
 
@@ -51,7 +51,7 @@ SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
 ```
 
-Redeploy after setting these variables. **Do not** configure `OPENAI_API_KEY` in Vercel: it belongs in the Supabase Edge Function secrets above. Whitelist the resulting Vercel HTTPS origin in `ALLOWED_ORIGINS` and in Supabase Auth redirects.
+Redeploy after setting these variables. **Do not** configure `OPENROUTER_API_KEY` in Vercel: it belongs in the Supabase Edge Function secrets above. Whitelist the resulting Vercel HTTPS origin in `ALLOWED_ORIGINS` and in Supabase Auth redirects.
 
 ## 3B. GitHub Pages (alternative)
 

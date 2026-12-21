@@ -46,11 +46,11 @@ When cloud variables are absent, `npm run build` intentionally creates a **local
 Read **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for the full checklist:
 
 1. Provision Supabase Auth/PostgreSQL, apply [migration](supabase/migrations/20261221000100_forward_cloud.sql).
-2. Deploy [forward-agent Edge Function](supabase/functions/forward-agent/index.ts); configure server-only `OPENAI_API_KEY` and allowed origins.
+2. Deploy [forward-agent Edge Function](supabase/functions/forward-agent/index.ts); configure server-only `OPENROUTER_API_KEY`, optional `OPENROUTER_MODEL` (defaults to free GLM 5.3), and allowed origins.
 3. Deploy web frontend to Vercel or GitHub Pages with public `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` build variables.
 4. Test same-account sync, account isolation, AI consent, approval-only mutations and mobile installation on real devices.
 
-> The public Supabase *publishable* key may appear in the built frontend. **Never** publish your OpenAI API key, Supabase secret/service-role key, OAuth client secret or real personal records.
+> The public Supabase *publishable* key may appear in the built frontend. **Never** publish your OpenRouter API key, Supabase secret/service-role key, OAuth client secret or real personal records.
 
 ## Account and sync design
 

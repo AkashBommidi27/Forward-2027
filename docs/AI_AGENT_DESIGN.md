@@ -22,3 +22,7 @@ Supported: `task.create`, `note.create`, `journal.create`, `reminder.create`, `h
 
 ### Deployment checklist
 See [DEPLOYMENT.md](DEPLOYMENT.md). This agent will not answer using an LLM until the backend and model secret are actually deployed.
+
+## OpenRouter adapter
+
+The cloud agent calls OpenRouter from the authenticated Supabase Edge Function. It uses `z-ai/glm-5.3:free` by default; an optional `OPENROUTER_MODEL` may be another `:free` model or `openrouter/free`. The key must be stored in Supabase secrets only. No paid fallback is enabled. Third-party privacy policies and free provider availability can change.

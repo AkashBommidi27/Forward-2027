@@ -44,3 +44,13 @@ test('static hosting and PWA assets are configured',()=>{
  assert.match(sw,/cloud\.js/);
  assert.match(sw,/cloud-config\.js/);
 });
+
+
+test('OpenRouter free model guard prevents accidental paid inference',()=>{
+ const edge=read('supabase/functions/forward-agent/index.ts');
+ assert.match(edge,/OPENROUTER_API_KEY/);
+ assert.match(edge,/z-ai\/glm-5\.3:free/);
+ assert.match(edge,/openrouter\/free/);
+ assert.match(edge,/Only OpenRouter free models are supported/);
+ assert.doesNotMatch(edge,/api\.openai\.com/);
+});
