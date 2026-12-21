@@ -78,3 +78,17 @@ test('Google OAuth sign-in uses the browser origin, not a hardcoded custom domai
  assert.match(cloud,/signInWithOAuth\(\{provider:'google'/);
  assert.match(cloud,/redirectTo:location\.origin\+location\.pathname/);
 });
+
+test('Google sign-in appears near the top of Settings',()=>{
+ const cloud=read('cloud.js');
+ assert.match(cloud,/id="forward-google-signin"/);
+ assert.match(cloud,/firstGrid\.insertAdjacentHTML\('beforebegin',panel\(\)\)/);
+ assert.match(cloud,/signInWithOAuth\(\{provider:'google'/);
+});
+test('PWA uses network-first resources to avoid permanently stale sign-in UI',()=>{
+ const sw=read('sw.js');
+ assert.match(sw,/forward-2027-v4/);
+ assert.match(sw,/fetch\(request,\{cache:'no-cache'\}\)/);
+ assert.match(sw,/fetch\(request,\{cache:'no-store'\}\)/);
+ assert.match(sw,/caches\.match\(request\)/);
+});

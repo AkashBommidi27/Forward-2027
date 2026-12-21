@@ -29,7 +29,7 @@ async function handleSession(session){
  clearTimeout(saveTimer);
  if(user?.id&&!dirty&&!blocked){localStorage.removeItem(`forward2027-data-v1:user:${user.id}`)}
  user=newUser;dirty=false;saving=false;blocked=false;generation=0;
- if(!user){setAccountRevision(0);window.ForwardAPI.setAccount(null);status(active?'Signed out · guest data on device':'Local only');refreshPanel();return;}
+ if(!user){setAccountRevision(0);window.ForwardAPI.setAccount(null);status(active?'Sign in · Sync your data':'Local only');refreshPanel();return;}
  const accountId=user.id;
  window.ForwardAPI.setAccount(accountId);
  setAccountRevision(Number(localStorage.getItem(syncKey(accountId))||0));
@@ -121,7 +121,7 @@ function panel(){
 function refreshPanel(){
  if(location.hash!=='#settings')return;
  const main=$('#main');if(!main)return;
- $('#cloud-account')?.remove();main.insertAdjacentHTML('beforeend',panel());
+ $('#cloud-account')?.remove();const firstGrid=main.querySelector('.section-grid');if(firstGrid)firstGrid.insertAdjacentHTML('beforebegin',panel());else main.insertAdjacentHTML('afterbegin',panel());
 }
 async function askAgent(promptText){
  if(!client||!user)throw Error('Sign in to use the cloud AI assistant.');
