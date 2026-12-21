@@ -94,3 +94,5 @@ docs/                     Architecture, operations, product decisions
 - [docs/MOBILE_STRATEGY.md](docs/MOBILE_STRATEGY.md) — responsive web, PWA and native-app strategy.
 
 **License:** All rights reserved unless a license is explicitly added.
+
+**No-domain sign-in option:** FORWARD includes a `Continue with Google` button. It requires a one-time Google OAuth client configured in Supabase, but **no custom domain, SMTP service, or FORWARD confirmation emails**. See [Google OAuth setup](docs/DEPLOYMENT.md#google-sign-in-without-a-custom-domain-recommended). Email/password recovery still requires reliable SMTP.
