@@ -92,3 +92,10 @@ test('PWA uses network-first resources to avoid permanently stale sign-in UI',()
  assert.match(sw,/fetch\(request,\{cache:'no-store'\}\)/);
  assert.match(sw,/caches\.match\(request\)/);
 });
+
+test('Google sign-in forces account chooser so an alternate Gmail can be selected',()=>{
+ const cloud=read('cloud.js');
+ assert.match(cloud,/signInWithOAuth\(\{provider:'google'/);
+ assert.match(cloud,/queryParams:\{prompt:'select_account'\}/);
+ assert.match(cloud,/redirectTo:location\.origin\+location\.pathname/);
+});
