@@ -62,3 +62,17 @@ test('privacy and assistant wiring stay explicitly scoped', () => {
   assert.ok(!companion.includes('eval('));
   assert.ok(!companion.includes('new Function('));
 });
+
+
+test('repository uses Vercel as the sole automated production host', () => {
+ assert.equal(existsSync(resolve(root, '.github/workflows/deploy-pages.yml')), false, 'obsolete Pages Action should be removed');
+ const readme=read('README.md');
+ assert.match(readme, /only configured production host/);
+ assert.ok(!readme.includes('backend deployment required'));
+});
+
+test('settings distinguish offline guest data from private cloud accounts', () => {
+ const app=read('app.js');
+ assert.match(app, /Signed-in accounts synchronize to a private cloud workspace/);
+ assert.ok(!app.includes('There is no cloud sync or user account in this version.'));
+});

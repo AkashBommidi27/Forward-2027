@@ -1,12 +1,12 @@
 # FORWARD 2027 ✳
 
-> **Live web app:** https://forward-2027.vercel.app (responsive PWA, Vercel production). The dedicated Supabase database and cloud client configuration are deployed. Email authentication redirects and a real cross-device acceptance test still need verification; the hosted LLM requires a server-side model key. Follow the [production checklist](https://github.com/AkashBommidi27/Forward-2027/issues/7) before treating sync/AI as fully verified.
+> **Live web app:** https://forward-2027.vercel.app — Vercel is the **only configured production host**. Supabase Auth, an account-scoped database, and the OpenRouter Edge Function are deployed. Google OAuth login, two-device synchronization, and a real model response still require end-to-end verification. Follow [production acceptance #7](https://github.com/AkashBommidi27/Forward-2027/issues/7).
 
 **Your year, intentionally.** A responsive, offline-first personal growth companion for goals, habits, notes, health, finances, productivity, and reflection.
 
 ![FORWARD desktop dashboard](docs/images/desktop.png)
 
-> **Release:** v0.3.0 integration candidate. Core local-first app is functional. Cloud sign-in, cross-device sync and secure LLM assistant have code and deployment scaffolding, but are **not active until a Supabase project, migrations, Edge Function, model key and hosted frontend are configured and tested**. See [Deployment](docs/DEPLOYMENT.md).
+> **Release:** v0.3.x integration deployed, **not yet production-accepted**. Local features work; cloud/AI infrastructure exists, but real sign-in, data sync and inference must pass the checklist before claims of end-to-end operation. See [Deployment](docs/DEPLOYMENT.md).
 
 ## App features
 
@@ -21,8 +21,8 @@
 | Light/dark/system themes and accent colors | Working locally |
 | JSON backup/restore and installable PWA | Working locally |
 | Deterministic offline command assistant | Working locally |
-| Email accounts and account-specific sync | Implemented; **backend deployment required** |
-| AI assistant with opt-in data sharing and approval gates | Implemented; **Edge Function and model secret required** |
+| Account-specific sync and Google OAuth UI | Supabase backend deployed; **OAuth and two-device acceptance pending** |
+| AI assistant with opt-in data sharing and approval gates | OpenRouter Edge Function deployed; **real inference unverified** |
 | Native iOS/Android store apps, push notifications | **Not shipped** |
 
 <img src="docs/images/mobile.png" alt="FORWARD responsive phone preview" width="320" />
@@ -47,7 +47,7 @@ Read **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for the full checklist:
 
 1. Provision Supabase Auth/PostgreSQL, apply [migration](supabase/migrations/20261221000100_forward_cloud.sql).
 2. Deploy [forward-agent Edge Function](supabase/functions/forward-agent/index.ts); configure server-only `OPENROUTER_API_KEY`, optional `OPENROUTER_MODEL` (defaults to free GLM 5.3), and allowed origins.
-3. Deploy web frontend to Vercel or GitHub Pages with public `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` build variables.
+3. Deploy web frontend to **Vercel** with public `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` build variables. This repository does **not** publish to GitHub Pages.
 4. Test same-account sync, account isolation, AI consent, approval-only mutations and mobile installation on real devices.
 
 > The public Supabase *publishable* key may appear in the built frontend. **Never** publish your OpenRouter API key, Supabase secret/service-role key, OAuth client secret or real personal records.
@@ -79,7 +79,7 @@ sw.js, manifest.webmanifest, icons   PWA shell
 scripts/build.mjs         Static deployment build (public vars only)
 supabase/migrations/      Per-user RLS and revision-checked write RPC
 supabase/functions/       Authenticated, consent-aware LLM endpoint
-.github/workflows/        Continuous validation and Pages deployment
+.github/workflows/        Continuous validation (Vercel deploys from GitHub)
 tests/                    Node-based automated tests
 docs/                     Architecture, operations, product decisions
 ```

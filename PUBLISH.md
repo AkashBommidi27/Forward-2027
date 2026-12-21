@@ -1,36 +1,29 @@
 # Publishing FORWARD 2027
 
-The web app now has **two layers**: a responsive PWA frontend and an optional authenticated Supabase backend for sync and LLM assistance. **Uploading the static code alone does not enable cloud synchronization.**
+**Canonical production website:** https://forward-2027.vercel.app
 
-## Full checklist
+**Production pipeline:** GitHub `main` → Vercel (automatic). GitHub Actions runs `npm run check` as a required quality gate. GitHub Pages is **not configured**, and the unused automatic Pages deployment workflow was removed after recurring `actions/configure-pages` failures (404: site not enabled). Do not assume the `github.io` URL works.
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Supabase project setup, SQL migration, Edge Function deployment, secret configuration, Vercel/GitHub Pages deployment, and device acceptance tests.
+## Development and release
 
-## Quick local preview
+1. Work on a dedicated branch and open a PR against `main`.
+2. Run `npm run check` and `npm run build` locally and verify any changed UI flows in a browser.
+3. Merge after CI succeeds. Vercel automatically builds `dist/` from `vercel.json` and publishes the production URL.
+4. Check the resulting deployment status and test the live app. **A READY deployment only verifies hosting, not login, cross-device sync or LLM success.**
+
+## Cloud configuration
+
+In Vercel, configure the **public** `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` environment variables. In Supabase, the project must have the account-scoped schema, RLS and `forward-agent` function deployed. Store `OPENROUTER_API_KEY` only in Supabase Edge Function secrets; never commit secrets to GitHub or put them in frontend environment variables.
+
+For email confirmation and Google OAuth, ensure Supabase Auth Site URL and allowed redirect URLs point to `https://forward-2027.vercel.app`. Google OAuth also needs a Google Cloud client and correct Supabase callback; email/password recovery requires an email provider for reliable public delivery. See [the complete deployment guide](docs/DEPLOYMENT.md) and [production acceptance checklist](https://github.com/AkashBommidi27/Forward-2027/issues/7).
+
+## Local preview
 
 ```bash
 python -m http.server 8000
-# http://localhost:8000
-```
-
-The local-only app operates without credentials; users must export JSON backups for recovery.
-
-## Production static build
-
-```bash
-# Both values are public client config. Never put a secret here.
-export SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
-export SUPABASE_PUBLISHABLE_KEY="YOUR_PUBLIC_KEY"
+# local-only: http://localhost:8000
 npm run check
 npm run build
 ```
 
-Deploy `dist/` on an HTTPS origin. When values are omitted, the generated frontend transparently displays **Local only**. The model API key must be configured solely on the Supabase Edge Function.
-
-## Vercel
-
-Import the repo, select the included `vercel.json` configuration, provide the two public project variables in the dashboard, and redeploy. The Supabase Auth redirect allowlist and `ALLOWED_ORIGINS` must include the final Vercel origin.
-
-## GitHub Pages
-
-Enable Pages with **GitHub Actions** as source and optionally set the same variables as repository **Actions Variables**. The workflow is in `.github/workflows/deploy-pages.yml`. Until the workflow reports a successful deploy, do not share the proposed Pages URL as a verified working app.
+Without cloud settings the build intentionally falls back to local-only behavior. Back up existing guest records before switching account identities.

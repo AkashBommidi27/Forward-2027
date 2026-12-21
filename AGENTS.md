@@ -8,13 +8,14 @@ Build a dependable, private, engaging personal growth companion for 2027 and bey
 
 ## Current state
 
-- Version: **v0.1.0 local-first prototype**.
-- Stack: **HTML, CSS, vanilla JavaScript**, no external dependencies or build step.
-- Runtime: static site, optionally installed as a PWA; browser `localStorage` stores user data.
-- Entry point: `index.html` → `app.css` + `app.js`.
-- Offline: `sw.js` caches app files; `manifest.webmanifest` provides metadata.
-- Release notes and scope: `CHANGELOG.md` and `ROADMAP.md`.
-- There is **no cloud sync, real background push, account system, or LLM-powered coach**.
+- Version: **v0.3.x integration**, with cloud infrastructure deployed but OAuth, multi-device sync and inference acceptance still outstanding.
+- Stack: **HTML, CSS, vanilla JavaScript**, plus a pinned external browser Supabase SDK and a Node static build script (`npm run build`).
+- Runtime: Vercel-hosted HTTPS PWA; signed-out data in browser `localStorage`, authenticated snapshots in user-scoped Supabase PostgreSQL with RLS and conflict checks.
+- Entry point: `index.html` → `app.js`, `companion.js`, `cloud.js` and public `cloud-config.js`.
+- Offline: `sw.js` network-first with cached fallback; `manifest.webmanifest` supports installation.
+- Agent: local deterministic Companion and a Supabase Edge Function adapter to free OpenRouter models; inference requires real end-to-end testing.
+- **No background push and no native store binaries**. Real Google OAuth, cross-device acceptance and AI operation remain tracked in issue #7.
+- Production: **Vercel only**. GitHub Actions validates; automatic GitHub Pages deployment is retired.
 
 ## Key technical constraints
 

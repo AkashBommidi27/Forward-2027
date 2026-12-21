@@ -1,6 +1,6 @@
 # Deploy FORWARD 2027 — Web + account sync + AI
 
-**Status:** This repository contains the frontend integration, RLS SQL migration, and Supabase Edge Function. **Connecting ChatGPT to a provider is not the same as provisioning a Supabase project or deploying a web app.** Follow the steps below or use an authorized deployment tool. Until the backend and environment are configured, the web app explicitly reports **Local only**.
+**Status (2026-12-21):** Vercel production, the Supabase project, initial RLS migration, and OpenRouter Edge Function are deployed. **This does not prove a real Google OAuth session, two-device sync or a successful LLM request.** Finish [production acceptance #7](https://github.com/AkashBommidi27/Forward-2027/issues/7) before claiming end-to-end readiness. This document also describes reproducible infrastructure setup.
 
 ## What must exist before an end-to-end launch
 
@@ -8,12 +8,12 @@
 2. The migration at `supabase/migrations/20261221000100_forward_cloud.sql` applied to that project.
 3. The `forward-agent` Edge Function deployed to that project.
 4. A **server-side** `OPENROUTER_API_KEY` Supabase Edge Function secret and optional `OPENROUTER_MODEL` (default `z-ai/glm-5.3:free`). Only models ending in `:free` or `openrouter/free` are accepted. Free usage is rate limited and provider availability can change. **Never** expose this key in browser JavaScript or GitHub.
-5. An HTTPS deployment (Vercel or GitHub Pages) with public build variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
+5. An HTTPS deployment (Vercel is the supported production host) with public build variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
 6. Correct authentication redirect URLs and Edge Function allowed origins. Once deployed, complete a real two-device sync test.
 
 ## 1. Supabase project and identity
 
-Create a Supabase project in the Supabase Dashboard. In **Authentication → Providers**, enable email login; choose whether email confirmation is required. In **Authentication → URL Configuration**, set the hosted app origin as **Site URL** and list permitted `https://...` redirect URLs for the web origin(s). Use Google or other OAuth providers only after adding the correct OAuth credentials and redirect URLs; email login is the supported flow in this release.
+Create a Supabase project in the Supabase Dashboard. In **Authentication → Providers**, enable email login; choose whether email confirmation is required. In **Authentication → URL Configuration**, set the hosted app origin as **Site URL** and list permitted `https://...` redirect URLs for the web origin(s). Google sign-in is implemented in the UI and is preferred for users without custom SMTP. It requires a configured Google OAuth client and Supabase Google provider. Email/password login is optional, but public confirmation and recovery mail need a dedicated SMTP provider.
 
 Apply the SQL migration in the **SQL Editor**, or with Supabase CLI after linking the project:
 
@@ -37,12 +37,12 @@ In **Supabase Edge Functions → Secrets**, set these server-side values (values
 
 - `OPENROUTER_API_KEY` — create a key at https://openrouter.ai/settings/keys and save it only in Supabase Edge Function secrets.
 - `OPENROUTER_MODEL` — optional, defaults to `z-ai/glm-5.3:free`. You can use `openrouter/free` to route to another free model.
-- `ALLOWED_ORIGINS` — comma-separated HTTPS origins, e.g. your Vercel project URL, custom domain, and/or GitHub Pages origin.
+- `ALLOWED_ORIGINS` — comma-separated HTTPS origins, e.g. the canonical Vercel project URL (and optionally your own future domain).
 - `SUPABASE_PUBLISHABLE_KEY` — the project's public publishable key **if the function environment does not provide a compatible key automatically**. The endpoint validates each caller's Supabase access token with Auth and reads through RLS. Never use a service-role key here.
 
 **Security:** The `verify_jwt = false` setting is necessary for some newer publishable key setups; it does **not** make the API public: the function calls `auth.getUser(bearerToken)` and rejects unauthenticated requests. Calls use short, consent-gated context. AI-suggested mutations are never automatically executed; the UI requires an explicit click to approve one supported action.
 
-## 3A. Publish on Vercel (preferred for managed deployment)
+## 3. Publish on Vercel (canonical production)
 
 Import the GitHub repository `AkashBommidi27/Forward-2027` into a Vercel project. The repository has `vercel.json` with build command `npm run build` and output directory `dist`. In Vercel **Project Settings → Environment Variables**, add:
 
@@ -53,16 +53,7 @@ SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
 
 Redeploy after setting these variables. **Do not** configure `OPENROUTER_API_KEY` in Vercel: it belongs in the Supabase Edge Function secrets above. Whitelist the resulting Vercel HTTPS origin in `ALLOWED_ORIGINS` and in Supabase Auth redirects.
 
-## 3B. GitHub Pages (alternative)
-
-At **Settings → Pages** on GitHub, choose **GitHub Actions** as the source. The workflow `.github/workflows/deploy-pages.yml` builds and publishes `dist` on `main` pushes. Set repository **Settings → Secrets and variables → Actions → Variables**:
-
-```text
-SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
-```
-
-These are public config values, **not** confidential keys. The expected Pages URL for this repo is `https://akashbommidi27.github.io/Forward-2027/`, but use it only after Pages reports a successful deployment. If Pages is not enabled, the workflow may fail; an Actions file alone does not activate a live website.
+**Note:** GitHub Pages is deliberately not enabled for this repository. The old automatic Pages workflow failed before deployment and has been removed. Vercel is the supported production host.
 
 ## 4. Account sync acceptance tests (mandatory before announcing live sync)
 
