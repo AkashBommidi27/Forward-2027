@@ -462,13 +462,13 @@ button,input,textarea,select{font-family:var(--font-ui)}
 .dashboard-compact .dashboard-grid .dash-panel{padding:15px}
 
 /* Goals — short rows, explicit status filters, focus pin, reversible archive. */
-.goal-summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:16px}
-.goal-summary-strip>div{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--space-cyan);border-radius:11px;padding:12px 14px;min-width:0}
-.goal-summary-strip>div:nth-child(2){border-top-color:var(--space-mint)}
-.goal-summary-strip>div:nth-child(3){border-top-color:var(--space-violet)}
-.goal-summary-strip span{font-size:var(--ui-meta);color:var(--muted);display:block}
-.goal-summary-strip strong{font-size:25px;font-variant-numeric:tabular-nums;line-height:1.25;display:block;margin-top:4px}
-.goal-summary-strip small{color:var(--muted);font-size:var(--ui-meta);font-weight:500}
+
+
+
+
+
+
+
 .goal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:11px;flex-wrap:wrap;margin-bottom:13px}
 .goal-tabs{display:flex;align-items:stretch;gap:4px;padding:4px;border:1px solid var(--border);border-radius:11px;background:var(--surface);min-width:0}
 .goal-tab{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border:0;border-radius:8px;padding:8px 10px;background:none;color:var(--muted);font-size:var(--ui-control);font-weight:650;cursor:pointer}
@@ -538,8 +538,8 @@ button,input,textarea,select{font-family:var(--font-ui)}
  .goal-list .managed-goal{grid-template-columns:1fr;padding:14px;gap:9px}
  .managed-goal h2{font-size:18px}
  .goal-action.goal-delete{width:44px}
- .goal-summary-strip>div{padding:10px}
- .goal-summary-strip strong{font-size:24px}
+
+
  .goal-tabs{flex:1;justify-content:space-between}
  .goal-tab{flex:1;text-align:center;padding:6px 7px}
  .goal-category-filter{flex:1 1 100%;min-width:0}
@@ -566,8 +566,8 @@ button,input,textarea,select{font-family:var(--font-ui)}
  .dash-metric-top>span:first-child{width:23px;height:23px}
  .dash-metric strong{font-size:25px}
  .dashboard-year span{font-size:13px}
- .goal-summary-strip>div{padding:9px 7px}
- .goal-summary-strip span{font-size:13px}
+
+
  .goal-tabs{gap:2px;padding:3px}.goal-tab{font-size:13px;padding:6px}
  .goal-action{font-size:14px}
  .learn-stats>div{padding:8px 6px}
@@ -575,7 +575,22 @@ button,input,textarea,select{font-family:var(--font-ui)}
 }
 
 @media(max-width:780px){
- .page:has(.goal-summary-strip) .page-heading{flex-direction:row;align-items:flex-start;gap:9px}
- .page:has(.goal-summary-strip) .page-heading>div{min-width:0}
- .page:has(.goal-summary-strip) .page-heading>.btn{white-space:nowrap;flex:none;padding:8px 10px}
+ .page:has(.goal-list) .page-heading{flex-direction:row;align-items:flex-start;gap:9px}
+ .page:has(.goal-list) .page-heading>div{min-width:0}
+ .page:has(.goal-list) .page-heading>.btn{white-space:nowrap;flex:none;padding:8px 10px}
+}
+
+/* Independent column flow removes empty vertical gaps when a panel has less content. */
+.dashboard-column{display:grid;align-content:start;gap:16px;min-width:0}
+.dashboard-compact .dashboard-column{gap:12px}
+.app-main:has(.dashboard) #header-date{display:none}
+.goal-focus-count{display:inline-flex;align-items:center;gap:5px;font-size:var(--ui-meta);color:var(--muted);white-space:nowrap;margin-left:auto}
+.goal-focus-count .ico{width:17px;height:17px;color:var(--space-violet)}
+.goal-focus-count strong{color:var(--text)}
+@media(max-width:1050px){.dashboard-column{display:contents}}
+@media(max-width:780px){
+ .goal-tabs{flex:1 0 100%}
+ .goal-category-filter{flex:1 1 140px;order:2}
+ .goal-focus-count{margin-left:0;order:3}
+ .goal-toolbar{gap:8px}
 }

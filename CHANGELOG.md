@@ -4,7 +4,7 @@
 
 - Shared responsive typography: consistent text, metadata, fields and touch controls in Classic and Streamlined.
 - Home is an action-oriented dashboard with four actionable metrics, Daily Challenge, due tasks, focus goals, habits and a single next-reminder preview. Removed the large promotional hero and repeated full-page previews from Home.
-- Goals have compact rows, Active/Done/Archived filters, reversible archive/restore, up to three focus pins, editable progress source, target, deadline and next action. Existing goals, linked check-ins, sync and backup schema remain intact. Cache v11.
+- Goals have compact rows, Active/Done/Archived filters, reversible archive/restore, up to three focus pins, editable progress source, target, deadline and next action. Existing goals, linked check-ins, sync and backup schema remain intact. Cache v12.
 
 ## [Unreleased] — Daily Challenge
 
