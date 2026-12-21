@@ -112,3 +112,10 @@ docs/                     Architecture, operations, product decisions
 **License:** All rights reserved unless a license is explicitly added.
 
 **No-domain sign-in option:** FORWARD includes a `Continue with Google` button. It requires a one-time Google OAuth client configured in Supabase, but **no custom domain, SMTP service, or FORWARD confirmation emails**. See [Google OAuth setup](docs/DEPLOYMENT.md#google-sign-in-without-a-custom-domain-recommended). Email/password recovery still requires reliable SMTP.
+
+### Streamlined workspace, voice and files
+The former Editorial comparison is now Streamlined. Open `?design=streamlined` or choose it in Settings; the old Editorial link aliases it. Classic retains its original layout. Both use the same records, light/dark settings and accent palettes.
+
+In Ask FORWARD, the microphone dictates into the text field for review before sending; Read reply aloud uses the device speech engine. Browser dictation may process audio remotely and is not available in all browsers. Android keyboard dictation is a fallback.
+
+My Space → Files stores attachments and voice notes in a private Supabase bucket. Signed-in storage is limited to 6 MiB per supported file; voice recording stops at five minutes. Guests can record and download, but must sign in to upload. Files are listed, downloaded and deleted only within the authenticated account's folder. Files are never attached to assistant AI requests. Download originals separately from JSON backups; deleting a linked record does not delete its file. Apply the migration in `supabase/migrations/20261221124957_forward_private_files.sql` on a new backend before using the feature. No public bucket or service-role key is required.

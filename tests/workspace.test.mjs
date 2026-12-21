@@ -67,9 +67,9 @@ test('notification system and mobile install remain explicit about app-closed li
  assert.match(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/notificationclick/);
 });
 
-test('Editorial is an additive local preference and renders agenda without hero',()=>{
+test('Streamlined retains distinct progress and daily activity without hero',()=>{
  const h=harness();const before=JSON.stringify(h.api.snapshot());
- const html=h.f.renderEditorialOverview();assert.match(html,/ed-today-tasks/);assert.match(html,/ed-today-habits/);assert.doesNotMatch(html,/My Space|Upcoming reminders|Active projects|Goal progress/);assert.doesNotMatch(html,/class="hero"/);
+ const html=h.f.renderEditorialOverview();assert.match(html,/ed-today-tasks/);assert.match(html,/ed-today-habits/);assert.doesNotMatch(html,/My Space|Upcoming reminders|Active projects/);assert.doesNotMatch(html,/class="hero"/);assert.match(html,/Goal progress/);assert.match(html,/Deep work/);
  h.f.chooseDesign('editorial');assert.equal(h.store.get('forward2027-design-v1'),'editorial');assert.equal(JSON.stringify(h.api.snapshot()),before);
  h.f.chooseDesign('classic');assert.equal(h.store.get('forward2027-design-v1'),'classic');assert.equal(JSON.stringify(h.api.snapshot()),before);
 });

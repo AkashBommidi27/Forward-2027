@@ -99,3 +99,8 @@ Format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). 
 - Added LLM-assisted chat replies and explicit, validated action approval instead of automatic writes.
 - Added Vercel static build configuration and GitHub Pages deployment workflow.
 - Documented infrastructure prerequisites, operational limitations, and manual security acceptance tests. Cloud and LLM service **must not be labeled live until provisioned and verified**.
+
+## Streamlined + media
+- Replace Editorial with a compact Classic-derived view and retain existing visual preferences.
+- Add user-controlled browser dictation, read-aloud, voice recordings and private files linked to saved records.
+- Require a signed-in account for storage and cap each file at 6 MiB; files are excluded from AI and record backups.
