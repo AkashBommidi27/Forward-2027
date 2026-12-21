@@ -179,7 +179,7 @@ function attach(){
    if(googleButton){
      if(!client)return toast('Cloud sign-in is unavailable.',true);
      googleButton.disabled=true;
-     void client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})
+     void client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}})
        .then(({error})=>{if(error)throw error;})
        .catch(err=>{googleButton.disabled=false;toast(err.message||'Google sign-in failed. Enable the Google provider in Supabase.',true);});
      return;
