@@ -123,3 +123,7 @@ No new environment variables, migrations or secrets. Confirm old guest backup co
 
 ### Free-model recovery
 An empty/malformed successful OpenRouter response is retried once using the free router, a plain-text prompt and low reasoning effort. Fallback replies are read-only; no expanded context or paid route. Provider rate limits, access failures and content refusals are not retried. Each app request can therefore use up to two provider requests. Logs contain only known finish reasons and attempt labels, not user content.
+
+### Mobile dashboard and goals release
+
+The v11 PWA uses the same localStorage and account snapshots; no new database migration is required. Verify the Home and My Goals routes at 320, 390, 768 and 1440px, archive/restore and refresh persistence, goal tracking mode conversion and the Daily Challenge offline route. Check the live installed Android app online after publishing; the browser tests use synthetic guest records, not real-account acceptance.

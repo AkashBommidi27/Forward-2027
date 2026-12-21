@@ -55,3 +55,7 @@ Each new CSS file must be referenced by `index.html`, copied by `scripts/build.m
 ### Focused Editorial (subsequent iteration)
 
 Four destinations: Today (actionable due tasks and scheduled habits), Planner (Tasks and Calendar), My Space (ideas, projects, watchlist, collections, notes), and More (remaining dedicated screens). Desktop and phone use the same architecture. `editorial.js` partitions the original forms and records into focused subviews without duplicating domain logic or mutating account data. No dashboard metric promos, repeated preview links, global Quick Add or duplicated top bar controls in Editorial. Use contextual Add buttons, compact lists, semantic labels, and pagination for long record sets. Settings separates appearance, account, profile and data/app. Classic keeps the previous full layout.
+
+### Readability and dashboard hierarchy
+
+The shared type scale uses 16px body and fields on mobile, 14px controls/supporting text and restrained 12px captions (compact calendar/chart axes may be smaller). Labels and content wrap on narrow widths rather than shrinking. Home has four metric shortcuts, one daily-challenge link, bounded previews of tasks, habits and up to three focus goals, plus the next reminder. Goal status and progress actions are managed on My Goals. Keep the Classic/Streamlined spacing difference without fracturing the typography or creating duplicate action surfaces.

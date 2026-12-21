@@ -90,7 +90,7 @@ function execute(text){const input=text.trim();const q=input.toLowerCase();const
    const due=s.tasks.filter(t=>!t.done&&t.due<=d),dueHabits=s.habits.filter(h=>(h.days||[]).includes(new Date(d+'T12:00:00').getDay()));const checked=s.checkins[d]?.habits||[];
    return `${due.length} open tasks due by today${due.length?': '+due.slice(0,5).map(t=>t.title).join('; '):'.'}\n${checked.length} of ${dueHabits.length} scheduled habits checked.\n${s.goals.length} goals, ${(s.notes||[]).length} notes, ${s.journal.length} journal entries.\nNext move: ${due[0]?.title||dueHabits.find(h=>!checked.includes(h.id))?.title||'Set one priority for today.'}`;
  }
- if(/^(show|list|what are|my)\s+(my\s+)?goals\??$/i.test(input))return s.goals.length?s.goals.slice(0,12).map(g=>`• ${g.title}: ${g.autoHabit?'tracked by habit':g.autoReviews?'tracked by reviews':(g.current||0)+'/'+g.target}`).join('\n'):'No goals saved.';
+ if(/^(show|list|what are|my)\s+(my\s+)?goals\??$/i.test(input))return s.goals.some(g=>g.archived!==true)?s.goals.filter(g=>g.archived!==true).slice(0,12).map(g=>`• ${g.title}: ${g.autoHabit?'tracked by habit':g.autoReviews?'tracked by reviews':(g.current||0)+'/'+g.target}`).join('\n'):'No goals saved.';
  if(/^(show|list|my)\s+(open\s+)?tasks\??$/i.test(input))return s.tasks.filter(t=>!t.done).slice(0,15).map(t=>`• ${t.title} (${t.due})`).join('\n')||'No open tasks.';
  if(/^(show|list|my)\s+(ideas|projects|watchlist|collections)\??$/i.test(input)){const kind={ideas:'idea',projects:'project',watchlist:'watch',collections:'collection'}[input.toLowerCase().replace(/\?/g,'').split(/\s+/).at(-1)];return (s.workspaceItems||[]).filter(x=>x.kind===kind).slice(0,15).map(x=>`• ${x.title} — ${x.status||'Saved'}`).join('\n')||'No matching items saved.';}
  if(/^(show|list|my)\s+notes\??$/i.test(input))return (s.notes||[]).slice(0,15).map(n=>`• ${n.title}${n.tags?' #'+n.tags:''}`).join('\n')||'No notes saved.';
@@ -103,7 +103,7 @@ function execute(text){const input=text.trim();const q=input.toLowerCase();const
  m=input.match(/^(?:check|complete|mark)\s+habit\s+(.+)$/i);
  if(m){let x=findMatch(s.habits,m[1]);return x.item?safeExecute('habit.complete',{id:x.item.id}):x.error;}
  m=input.match(/^(?:increase|increment|progress)\s+goal\s+(.+)$/i);
- if(m){let x=findMatch(s.goals,m[1]);return x.item?safeExecute('goal.increment',{id:x.item.id}):x.error;}
+ if(m){let x=findMatch(s.goals.filter(g=>g.archived!==true),m[1]);return x.item?safeExecute('goal.increment',{id:x.item.id}):x.error;}
  m=input.match(/^(?:log|write|add)\s+journal\s+(.+)$/i);
  if(m)return safeExecute('journal.create',{notes:m[1]});
  m=input.match(/^remind me (?:every day )?at ([01]\d|2[0-3]):([0-5]\d) to (.+)$/i);

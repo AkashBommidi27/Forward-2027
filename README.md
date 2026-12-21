@@ -8,9 +8,16 @@
 
 > **Release:** v0.3.x integration deployed, **not yet production-accepted**. Local features work; cloud/AI infrastructure exists, but real sign-in, data sync and inference must pass the checklist before claims of end-to-end operation. See [Deployment](docs/DEPLOYMENT.md).
 
-## Visual design — Classic and Editorial
+## Visual design — Classic and Streamlined
 
-The default interface combines precise workspace navigation, calm low-noise surfaces and selective expressive progress colors. The standalone `design-system.css` is loaded after legacy styles; it defines **light/dark themes**, accessible contrast, consistent control/card spacing, a system font stack (no external font calls) and mobile adjustments down to 320px. Existing sage/ocean/violet/sunset accent preferences continue to work. Choose **Editorial** in Settings → Workspace design (or open `/?design=editorial`) for a focused, warm-paper interface with four destinations (Today, Planner, My Space, More). Today shows only actionable tasks or habits; full calendar, projects, notes, goal management, journal, finance, reminders and settings live in their own views instead of repeated dashboard previews. Long record lists use pagination and long project details expand on demand. Classic remains selectable; both use the same records. The design choice is device-local. Read [the design contract](docs/DESIGN_SYSTEM.md) before adjusting UI tokens.
+Both selectable designs use the same records, palettes, navigation, Home dashboard and readable type scale. **Classic** uses more expressive cards, while **Streamlined** uses denser spacing. On phones, primary text and form fields use 16px, supporting text generally 14px, and controls are touch-friendly. Choose a design in Settings → Workspace design (or open `/?design=classic` / `/?design=streamlined`). The design preference is device-local.
+
+Home displays tasks due, habit completion, goal progress and deep work today, plus a single Daily Challenge entry, up to four priorities and habits, up to three focus/approaching goals and the next reminder. Full lists remain in their dedicated views. See [the design contract](docs/DESIGN_SYSTEM.md).
+
+### Manage your goals
+
+All starter goals are yours to edit or remove. Choose a meaningful name, target, unit, next action and optional deadline, and a progress source: manual, linked habit or weekly reviews. Pin up to three unfinished goals to Home. Archive a goal to remove it from the active plan without deleting it; restore from Archived anytime. Reached targets move to Done automatically. Delete remains a separate confirmed, permanent action. Archived goals are excluded from dashboard and insights progress. All changes use the existing v1 local backup and account snapshots, so old goals and check-ins are preserved.
+
 
 ## App features
 
