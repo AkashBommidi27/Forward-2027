@@ -62,3 +62,12 @@ test('hosted AI system prompt closes before model fetch',()=>{
  assert.ok(line?.trimEnd().endsWith('`;' ),'system instructions template literal must be complete');
  assert.equal((edge.match(/const upstream=await fetch/g)||[]).length,1,'exactly one model fetch should exist');
 });
+
+test('account recovery supports reset email and verified-password update',()=>{
+ const cloud=read('cloud.js');
+ assert.match(cloud,/resetPasswordForEmail\(email,/);
+ assert.match(cloud,/PASSWORD_RECOVERY/);
+ assert.match(cloud,/forward-password-reset/);
+ assert.match(cloud,/updateUser\(\{password:nextPassword\}\)/);
+ assert.match(cloud,/nextPassword!==confirmPassword/);
+});
