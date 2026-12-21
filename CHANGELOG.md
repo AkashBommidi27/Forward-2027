@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Daily Challenge
+
+- One deterministic daily multiple-choice challenge starting 1 January 2027 (India time), nine topic choices, saved schedule, answer explanations, streaks, accuracy and mistake review. Curated offline question bank; no Cloud AI dependency.
+- Optional Android Chrome Web Push via account-scoped subscriptions, minute-window scheduling, private signing credentials and daily delivery deduplication. Calendar fallback; physical device delivery not yet verified.
+- Existing Classic and Streamlined layouts, records, and backup schema retained. Cache v10.
+
 ## [Unreleased] — Empty free-model recovery
 
 - The Edge Function automatically retries an empty or malformed successful free-model response once using a simpler, read-only prompt and a larger low-reasoning output budget. No paid models, expanded data sharing, or additional app actions.

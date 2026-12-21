@@ -14,7 +14,7 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const origin='http://127.0.0.1:'+server.address().port;
 const executablePath=process.env.CHROMIUM_EXECUTABLE||(existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined);
 let browser;
-const routes=['overview','planner','space','notes','files','goals','roadmap','habits','journal','wellness','money','insights','reminders','focus','settings'];
+const routes=['overview','planner','space','notes','files','learn','goals','roadmap','habits','journal','wellness','money','insights','reminders','focus','settings'];
 try{
  browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  for(const width of [320,390,768,1440]){
@@ -58,5 +58,13 @@ try{
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:15000});
  await offline.setOffline(true);await page.reload();await page.locator('main[data-ed-page="overview"]').waitFor();
  assert.equal(await page.locator('.streamlined-stats .stat-card').count(),2);
- await offline.close();console.log('Offline cached Streamlined shell passed');
+ await page.evaluate(()=>location.hash='learn');await page.locator('.learn-option').first().waitFor();assert.equal(await page.locator('.learn-option').count(),4);
+ await offline.close();console.log('Offline cached Streamlined shell and challenge passed');
+ const learningContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await learningContext.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+ const lp=await learningContext.newPage(),learningErrors=[];lp.on('pageerror',e=>learningErrors.push(e.message));await lp.clock.install({time:new Date('2026-12-21T12:00:00Z')});await lp.goto(origin+'/#learn');
+ await lp.locator('.learn-option').first().click();await lp.locator('.learn-explanation').waitFor();assert.deepEqual(await lp.evaluate(()=>window.ForwardAPI.snapshot().dailyLearning.answers),{});
+ await lp.selectOption('#learn-settings [name=topic]','backend');await lp.fill('#learn-settings [name=time]','09:15');await lp.locator('#learn-settings button').click();await lp.reload();await lp.locator('#learn-settings').waitFor();
+ assert.equal(await lp.inputValue('#learn-settings [name=topic]'),'backend');assert.equal(await lp.inputValue('#learn-settings [name=time]'),'09:15');
+ await lp.clock.setSystemTime(new Date('2027-01-01T05:00:00Z'));await lp.reload();await lp.locator('.learn-option').first().click();assert.ok(await lp.evaluate(()=>window.ForwardAPI.snapshot().dailyLearning.answers['2027-01-01']));
+ await lp.reload();await lp.locator('.learn-explanation').waitFor();assert.equal(await lp.locator('.learn-option:disabled').count(),4);assert.deepEqual(learningErrors,[]);await learningContext.close();console.log('Daily Challenge preview, preference, answer and reload passed');
 }finally{await browser?.close();server.close()}

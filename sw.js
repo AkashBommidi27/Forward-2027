@@ -1,6 +1,6 @@
 /* FORWARD 2027 PWA — network-first with offline cache fallback. */
-const CACHE='forward-2027-v9';
-const ASSETS=['./','./index.html','./app.css','./enhancements.css','./design-system.css','./editorial.css','./editorial.js','./app.js','./companion.js','./cloud-config.js','./cloud.js','./media.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
+const CACHE='forward-2027-v10';
+const ASSETS=['./','./index.html','./app.css','./enhancements.css','./design-system.css','./editorial.css','./editorial.js','./app.js','./companion.js','./cloud-config.js','./cloud.js','./media.js','./daily-questions.js','./learning.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 const ASSET_PATHS=new Set(ASSETS.map(asset=>new URL(asset,self.location.href).pathname));
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('forward-2027-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
@@ -27,7 +27,15 @@ self.addEventListener('notificationclick',event=>{
  event.notification.close();
  event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async clients=>{
   const existing=clients.find(client=>new URL(client.url).origin===self.location.origin);
-  if(existing){await existing.focus();return;}
-  return self.clients.openWindow(new URL('./index.html#reminders',self.location.href).href);
+  if(existing){await existing.focus();if(event.notification.data?.kind==='daily-challenge')existing.postMessage({type:'forward:open-challenge'});return;}
+  return self.clients.openWindow(new URL(event.notification.data?.kind==='daily-challenge'?'./#learn':'./index.html#reminders',self.location.href).href);
  }));
+});
+
+// Daily questions are nonsensitive curated content, delivered only after opt-in.
+self.addEventListener('push',event=>{
+ let data;try{data=event.data?.json()}catch{return}
+ if(data?.kind!=='daily-challenge'||typeof data.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.date))return;
+ const title='FORWARD · Daily Challenge',body=typeof data.body==='string'?data.body.slice(0,220):'Your daily question is ready.';
+ event.waitUntil(self.registration.showNotification(title,{body,icon:'./icon-192.png',badge:'./icon-192.png',tag:'forward-daily-'+data.date,data:{kind:'daily-challenge'}}));
 });
