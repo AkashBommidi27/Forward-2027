@@ -35,16 +35,16 @@ test('cloud AI validates authentication, category consent and human approval',()
  assert.match(app,/api\.transact\(action,payload\)/);
  assert.ok(!edge.includes('SUPABASE_SERVICE_ROLE_KEY'));
 });
-test('static hosting and PWA assets are configured',()=>{
+test('Vercel hosting, CI and PWA assets are configured',()=>{
  const app=JSON.parse(read('vercel.json'));
  assert.equal(app.outputDirectory,'dist');
- const workflow=read('.github/workflows/deploy-pages.yml');
- assert.match(workflow,/deploy-pages@v4/);
+ assert.equal(app.buildCommand,'npm run build');
+ const workflow=read('.github/workflows/checks.yml');
+ assert.match(workflow,/npm run check/);
  const sw=read('sw.js');
  assert.match(sw,/cloud\.js/);
  assert.match(sw,/cloud-config\.js/);
 });
-
 
 test('OpenRouter free model guard prevents accidental paid inference',()=>{
  const edge=read('supabase/functions/forward-agent/index.ts');
