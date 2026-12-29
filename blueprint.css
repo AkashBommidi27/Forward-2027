@@ -1,0 +1,158 @@
+/* Blueprint — approved FORWARD redesign. Scoped to the device-local design selection.
+   DM Sans is bundled under SIL OFL 1.1; no new network origin, scripts or data access. */
+@font-face{font-family:'DM Sans';src:url('dm-sans-regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'DM Sans';src:url('dm-sans-bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+.blueprint-brand-mark,.blueprint-brand-tag,.blueprint-mobile-brand,.palette-blueprint-hint{display:none}
+body[data-design='blueprint']{
+ --font-ui:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+ --radius:10px;--ui-body:15px;--ui-meta:13px;--ui-control:14px;--ui-caption:12px;--ui-section:18px;--ui-title:34px;
+ --blueprint-hero:#142f62;--blueprint-hero-text:#fff;--blueprint-hero-muted:#cbdcfa;
+ --blueprint-hero-track:#365686;--blueprint-hero-fill:#85baff;
+ --blueprint-tile-1:#e1ebff;--blueprint-tile-2:#eaf2ff;--blueprint-tile-3:#f0f6ff;--blueprint-tile-4:#eef5fd;
+ --blueprint-task-check:#637a9b;--blueprint-action:#2159c9;--blueprint-challenge:#e6f0ff;
+ color:var(--text);background:var(--bg);font-family:var(--font-ui);line-height:1.48;
+}
+body[data-design='blueprint'][data-theme='light']{
+ --bg:#f8fafe;--surface:#fff;--surface2:#f2f6fd;--surface3:#e2ecfa;--border:#dce6f2;
+ --text:#102b58;--muted:#506785;--muted2:#637994;
+ --green:#174ccb;--green-dark:#dfeaff;--blue:#2159c9;--purple:#6b53ab;--orange:#98611d;--red:#a9433d;
+ --sidebar-surface:#fff;--sidebar-text:#102b58;--sidebar-muted:#475f7f;--sidebar-border:#dce6f2;--sidebar-accent:#174ccb;
+ --focus-outline:#2159c9;--shadow:0 16px 36px #102b5812;
+}
+body[data-design='blueprint'][data-theme='dark']{
+ --bg:#0b1830;--surface:#122443;--surface2:#192f50;--surface3:#244165;--border:#2c466c;
+ --text:#f1f6ff;--muted:#b6c9e5;--muted2:#9db5d7;
+ --green:#8bbcff;--green-dark:#243f68;--blue:#8bbcff;--purple:#c3b5f3;--orange:#f0c28c;--red:#f3aaa5;
+ --sidebar-surface:#102348;--sidebar-text:#f1f6ff;--sidebar-muted:#bdd0ec;--sidebar-border:#294467;--sidebar-accent:#a4caff;
+ --focus-outline:#a4caff;--shadow:0 16px 36px #0004;
+ --blueprint-tile-1:#203d6b;--blueprint-tile-2:#19365d;--blueprint-tile-3:#172e50;--blueprint-tile-4:#1a345a;
+ --blueprint-task-check:#a9bddd;--blueprint-action:#a4caff;--blueprint-challenge:#1a3760;
+}
+/* Override retained account accent only in this particular visual design. */
+body[data-design='blueprint'][data-theme='light'][data-accent]{--green:#174ccb;--green-dark:#dfeaff;--sidebar-accent:#174ccb}
+body[data-design='blueprint'][data-theme='dark'][data-accent]{--green:#8bbcff;--green-dark:#243f68;--sidebar-accent:#a4caff}
+body[data-design='blueprint'] .sidebar{background:var(--sidebar-surface);color:var(--sidebar-text);border-color:var(--sidebar-border);width:224px}
+body[data-design='blueprint'] .brand{padding:22px 17px 23px;gap:10px}
+body[data-design='blueprint'] .brand-symbol{background:transparent;flex:none}
+body[data-design='blueprint'] .legacy-brand-mark,body[data-design='blueprint'] .legacy-brand-tag,body[data-design='blueprint'] .brand-dot{display:none}
+body[data-design='blueprint'] .blueprint-brand-mark{display:block;border-radius:10px}
+body[data-design='blueprint'] .blueprint-brand-tag{display:block;letter-spacing:.03em;font-size:13px;color:var(--blueprint-action);font-weight:700;margin-top:4px}
+body[data-design='blueprint'] .brand-copy strong{color:var(--sidebar-text);font-size:19px;font-weight:700;letter-spacing:-.02em}
+body[data-design='blueprint'] .side-content{padding:0 11px}
+body[data-design='blueprint'] .side-label{display:none}
+body[data-design='blueprint'] #nav-secondary{margin-top:12px;padding-top:10px;border-top:1px solid var(--sidebar-border)}
+body[data-design='blueprint'] .nav-link{color:var(--sidebar-muted);font-weight:400;font-size:14px;min-height:40px;gap:10px;padding:9px 12px;border-radius:7px}
+body[data-design='blueprint'] .nav-link .ico{color:currentColor}
+body[data-design='blueprint'] .nav-link:hover{color:var(--sidebar-text);background:var(--surface2)}
+body[data-design='blueprint'][data-theme][data-accent] .nav-link.active{color:var(--sidebar-accent);background:var(--green-dark);font-weight:700}
+body[data-design='blueprint'][data-theme][data-accent] .nav-link.active .ico{color:currentColor}
+body[data-design='blueprint'] .nav-count{background:var(--surface3);color:var(--text)}
+body[data-design='blueprint'] .side-settings{color:var(--sidebar-muted);font-size:14px}
+body[data-design='blueprint'] .side-settings:hover{color:var(--sidebar-text)}
+body[data-design='blueprint'] .topbar{background:var(--surface);height:64px;padding:0 28px}
+body[data-design='blueprint'] .topbar-left,body[data-design='blueprint'] .topbar-right{gap:10px;min-width:0}
+body[data-design='blueprint'] .crumb-active{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-design='blueprint'] .crumb-button,body[data-design='blueprint'] .crumb-divider{display:none}
+body[data-design='blueprint'] .page{padding:24px 28px 36px;max-width:1440px}
+body[data-design='blueprint'] .page-kicker{display:none}
+body[data-design='blueprint'] .page-heading{margin-bottom:20px}
+body[data-design='blueprint'] .page-heading h1,body[data-design='blueprint'] .dashboard-heading h1{font-weight:700;letter-spacing:-.025em}
+body[data-design='blueprint'] .panel,body[data-design='blueprint'] .goal-card,body[data-design='blueprint'] .habit-card,body[data-design='blueprint'] .stat-card,body[data-design='blueprint'] .space-card,body[data-design='blueprint'] .note-card{border-radius:10px;box-shadow:none}
+body[data-design='blueprint'] .panel{padding:19px}
+body[data-design='blueprint'] .section-grid{gap:15px}
+body[data-design='blueprint'] .panel-title{font-weight:700;letter-spacing:-.015em}
+body[data-design='blueprint'] .btn,body[data-design='blueprint'] .input,body[data-design='blueprint'] .select,body[data-design='blueprint'] .textarea{border-radius:8px}
+body[data-design='blueprint'][data-theme][data-accent] .btn-primary,body[data-design='blueprint'][data-theme][data-accent] .btn-green{background:#174ccb;border-color:#174ccb;color:#fff}
+body[data-design='blueprint'][data-theme='dark'][data-accent] .btn-primary,body[data-design='blueprint'][data-theme='dark'][data-accent] .btn-green{background:#2866de;border-color:#2866de;color:#fff}
+body[data-design='blueprint'] .btn-outline{background:var(--surface)}
+body[data-design='blueprint'] .btn-outline:hover{background:var(--surface3)}
+body[data-design='blueprint'] .subtle-link{color:var(--blueprint-action);font-weight:700}
+body[data-design='blueprint'] .design-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.design-blueprint{background:#dce6f2}.design-blueprint i{background:#fff}.design-blueprint i:nth-child(2){background:#142f62}
+body[data-design='blueprint'] .palette-blueprint-hint{display:block}
+body[data-design='blueprint'][data-theme='light'] .cloud-status-pill [data-state='ok']{color:#126d58}
+body[data-design='blueprint'][data-theme='light'] .cloud-status-pill [data-state='warning']{color:#805510}
+body[data-design='blueprint'][data-theme='light'] .cloud-status-pill [data-state='error']{color:#a9433d}
+/* Home: one integrated navy heading + progress, four tinted tiles, bounded action lists. */
+body[data-design='blueprint'] .dashboard-blueprint{gap:13px}
+body[data-design='blueprint'] .blueprint-hero{border-radius:10px;background:var(--blueprint-hero);color:var(--blueprint-hero-text);padding:20px 22px;min-width:0;display:grid;gap:12px}
+body[data-design='blueprint'] .blueprint-hero .dash-date{color:var(--blueprint-hero-muted);font-size:13px}
+body[data-design='blueprint'] .blueprint-hero .dashboard-heading h1{font-size:clamp(26px,3vw,34px);color:#fff;line-height:1.18;margin:4px 0 0}
+body[data-design='blueprint'] .blueprint-hero .dashboard-heading .btn{background:#2367e2;border-color:#2367e2;min-height:42px;white-space:nowrap}
+body[data-design='blueprint'] .blueprint-hero .dashboard-year{background:transparent;border:0;border-radius:0;padding:0;grid-template-columns:auto minmax(50px,210px) auto;justify-content:start;gap:13px}
+body[data-design='blueprint'] .blueprint-hero .dashboard-year span,body[data-design='blueprint'] .blueprint-hero .dashboard-year strong,body[data-design='blueprint'] .blueprint-hero .dashboard-year .subtle-link{color:var(--blueprint-hero-muted);font-size:13px}
+body[data-design='blueprint'] .blueprint-hero .dashboard-year .progress{background:var(--blueprint-hero-track);height:6px}
+body[data-design='blueprint'] .blueprint-hero .dashboard-year .progress i{background:var(--blueprint-hero-fill)}
+body[data-design='blueprint'] .dashboard-metrics{gap:12px}
+body[data-design='blueprint'] .dashboard-blueprint .dash-metric{padding:13px 15px;min-height:104px;gap:6px;border:1px solid transparent;border-radius:8px;background:var(--blueprint-tile-1)}
+body[data-design='blueprint'] .dashboard-blueprint .dash-metric:nth-child(2){background:var(--blueprint-tile-2)}
+body[data-design='blueprint'] .dashboard-blueprint .dash-metric:nth-child(3){background:var(--blueprint-tile-3)}
+body[data-design='blueprint'] .dashboard-blueprint .dash-metric:nth-child(4){background:var(--blueprint-tile-4)}
+body[data-design='blueprint'] .dashboard-blueprint .dash-metric:hover{border-color:var(--blueprint-action)}
+body[data-design='blueprint'] .dash-metric-top{width:100%;flex-direction:row-reverse;justify-content:space-between;color:var(--muted);font-weight:700;font-size:14px}
+body[data-design='blueprint'] .dash-metric-top>span:first-child{width:24px;height:24px;background:none;color:var(--blueprint-action);border-radius:0}
+body[data-design='blueprint'] .dash-metric-top .ico{width:19px;height:19px}
+body[data-design='blueprint'] .dash-metric strong{font-size:32px;font-weight:700;letter-spacing:-.025em}
+body[data-design='blueprint'] .dash-metric small{font-size:12px}
+body[data-design='blueprint'] .dashboard-challenge{background:var(--blueprint-challenge);border:1px solid transparent;border-radius:9px;padding:11px 13px;gap:12px}
+body[data-design='blueprint'] .dashboard-challenge:hover{border-color:var(--blueprint-action)}
+body[data-design='blueprint'] .dash-challenge-icon{color:#fff;background:#174ccb;border-radius:8px;width:38px;height:38px}
+body[data-design='blueprint'] .dash-chevron,body[data-design='blueprint'] .dash-goal-meta strong{color:var(--blueprint-action)}
+body[data-design='blueprint'] .dashboard-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+body[data-design='blueprint'] .dashboard-column{gap:14px}
+body[data-design='blueprint'] .dashboard-blueprint .dash-panel{padding:15px 17px}
+body[data-design='blueprint'] .dashboard-blueprint .panel-head{margin-bottom:5px}
+body[data-design='blueprint'] .dashboard-blueprint .task-item{padding:11px 0;align-items:center}
+body[data-design='blueprint'] .dashboard-blueprint .habit-list{gap:0}
+body[data-design='blueprint'] .dashboard-blueprint .habit-row{padding:6px 0;min-height:44px;border-radius:0;background:none;border:0}
+body[data-design='blueprint'] .dashboard-blueprint .habit-row .habit-emoji{display:none}
+body[data-design='blueprint'] .dashboard-blueprint .habit-row .check-button{order:-1}
+body[data-design='blueprint'] .task-check,body[data-design='blueprint'] .check-button{border-color:var(--blueprint-task-check);border-radius:6px}
+body[data-design='blueprint'] .task-check.checked,body[data-design='blueprint'] .check-button.checked{background:#174ccb;border-color:#174ccb;color:#fff}
+body[data-design='blueprint'] .dash-reminder-icon{color:var(--blueprint-action);background:var(--green-dark);border-radius:8px}
+@media(max-width:1050px){
+ body[data-design='blueprint'] .dashboard-grid{grid-template-columns:1fr}
+ body[data-design='blueprint'] .dashboard-column{display:contents}
+}
+@media(max-width:780px){
+ body[data-design='blueprint']{--ui-body:16px;--ui-meta:14px;--ui-control:14px;--ui-section:18px}
+ body[data-design='blueprint'] .sidebar{width:275px}
+ body[data-design='blueprint'] .nav-link,body[data-design='blueprint'] .side-settings{font-size:16px;min-height:44px}
+ body[data-design='blueprint'] .topbar{height:64px;padding:0 12px;gap:6px}
+ body[data-design='blueprint'] .topbar-left{flex:0 1 auto;gap:0}
+ body[data-design='blueprint'] .topbar-right{gap:5px;flex:none}
+ body[data-design='blueprint'] .blueprint-mobile-brand{display:flex;align-items:center;gap:7px;border:0;background:none;color:var(--text);font-size:15px;font-weight:700;padding:0;min-height:44px;white-space:nowrap}
+ body[data-design='blueprint'] .blueprint-mobile-brand small{font-size:11px;color:var(--muted);display:none}
+ body[data-design='blueprint'] .topbar-left .mobile-menu,body[data-design='blueprint'] .topbar-left .crumb-active{display:none}
+ body[data-design='blueprint'] .topbar-right .agent-header-label{display:none}
+ body[data-design='blueprint'] .topbar-right #open-agent{font-size:22px;min-width:40px;min-height:44px;padding:5px;line-height:1}
+ body[data-design='blueprint'] .topbar-right .icon-button,body[data-design='blueprint'] .topbar-right .btn-primary.btn-small{width:40px;min-height:44px;padding:7px}
+ body[data-design='blueprint'] .topbar-right .cloud-status-pill{min-height:44px;min-width:40px;width:40px;font-size:0!important;color:transparent;position:relative;padding:0}
+ body[data-design='blueprint'] .topbar-right .cloud-status-pill::after{content:'☁';position:absolute;inset:0;display:grid;place-items:center;font-size:19px;color:var(--blueprint-action)}
+ body[data-design='blueprint'] .page{padding:14px 16px 24px}
+ body[data-design='blueprint'] .app-footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ body[data-design='blueprint'] .blueprint-hero{padding:16px;gap:10px}
+ body[data-design='blueprint'] .blueprint-hero .dashboard-heading h1{font-size:25px}
+ body[data-design='blueprint'] .blueprint-hero .dashboard-heading .btn{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;justify-content:center}
+ body[data-design='blueprint'] .dash-new-task-label{display:none}
+ body[data-design='blueprint'] .blueprint-hero .dashboard-year{grid-template-columns:minmax(0,1fr) auto;justify-content:stretch;gap:5px 9px}
+ body[data-design='blueprint'] .blueprint-hero .dashboard-year .subtle-link{min-height:28px;font-size:12px}
+ body[data-design='blueprint'] .dashboard-metrics{gap:9px}
+ body[data-design='blueprint'] .dashboard-blueprint .dash-metric{min-height:94px;padding:11px;gap:5px}
+ body[data-design='blueprint'] .dash-metric strong{font-size:27px}
+ body[data-design='blueprint'] .dashboard-blueprint .dash-panel,body[data-design='blueprint'] .panel{padding:14px}
+ body[data-design='blueprint'] .dashboard-blueprint .task-item{gap:7px}
+ body[data-design='blueprint'] .dashboard-blueprint .habit-row{min-height:44px;padding:4px 0}
+ body[data-design='blueprint'] .task-check,body[data-design='blueprint'] .check-button{min-width:40px;min-height:40px;width:40px;height:40px}
+ body[data-design='blueprint'] .mobile-nav{background:var(--surface);box-shadow:none;gap:3px;padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
+ body[data-design='blueprint'] .mobile-nav button{font-size:12px;font-weight:400;min-height:54px}
+ body[data-design='blueprint'] .mobile-nav button.active{font-weight:700;background:none;color:var(--blueprint-action)}
+ body[data-design='blueprint'] .mobile-nav button.active .ico{box-sizing:content-box;padding:6px 13px;background:var(--green-dark);border-radius:12px}
+ body[data-design='blueprint'] .design-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:365px){
+ body[data-design='blueprint'] .blueprint-mobile-brand span{display:none}
+ body[data-design='blueprint'] .page{padding-inline:12px}
+ body[data-design='blueprint'] .dash-metric-top{font-size:13px}
+ body[data-design='blueprint'] .blueprint-hero .dashboard-heading h1{font-size:23px}
+}

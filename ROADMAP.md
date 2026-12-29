@@ -37,6 +37,10 @@ Responsive layouts, searchable notes, theme palettes, privacy preferences and ru
 - [x] Shared type scale, Home dashboard, editable targets and progress sources, reversible archiving and up to three focus pins; synthetic state regression tests.
 - [ ] Confirm mobile visual comfort, account sync and PWA refresh on the user's physical Android phone.
 
+## Blueprint visual refresh
+- [x] Navy/blue/white design, local DM Sans, compact dashboard and directional app icon; Classic and Streamlined remain selectable.
+- [ ] Confirm visual comfort and launcher icon refresh on a physical Android phone.
+
 ## v0.4.0 — Reliability and mobile (not shipped; issues #2 and #3)
 - [ ] Account deletion, privacy/retention policy and secure shared-device handling.
 - [ ] Per-record sync and deterministic conflict merging, rather than choosing entire snapshots.

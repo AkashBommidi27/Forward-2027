@@ -8,9 +8,9 @@
 
 > **Release:** v0.3.x integration deployed, **not yet production-accepted**. Local features work; cloud/AI infrastructure exists, but real sign-in, data sync and inference must pass the checklist before claims of end-to-end operation. See [Deployment](docs/DEPLOYMENT.md).
 
-## Visual design — Classic and Streamlined
+## Visual design — Blueprint, Classic and Streamlined
 
-Both selectable designs use the same records, palettes, navigation, Home dashboard and readable type scale. **Classic** uses more expressive cards, while **Streamlined** uses denser spacing. On phones, primary text and form fields use 16px, supporting text generally 14px, and controls are touch-friendly. Choose a design in Settings → Workspace design (or open `/?design=classic` / `/?design=streamlined`). The design preference is device-local.
+**Blueprint** is the new default: a white workspace, navy heading, four blue-tinted tiles, DM Sans typography (bundled locally under SIL OFL 1.1), and a directional-fold app icon. It defaults to light; choose dark or system appearance in Settings. Classic and Streamlined are still available and retain their prior account theme and custom accent controls. All three layouts use the same records, routes and functionality. On mobile, body text and fields use 16px with 14px controls/supporting text. Choose a design in Settings → Workspace design (or open `/?design=blueprint`, `/?design=classic`, or `/?design=streamlined`). Layout and Blueprint theme preferences are device-local; they do not change account snapshots.
 
 Home displays tasks due, habit completion, goal progress and deep work today, plus a single Daily Challenge entry, up to four priorities and habits, up to three focus/approaching goals and the next reminder. Full lists remain in their dedicated views. See [the design contract](docs/DESIGN_SYSTEM.md).
 

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../app.js',import.meta.url),'utf8');
-function harness(legacy){
+function harness(legacy,oldDesign){
  const store=new Map(legacy?[['forward2027-data-v1',JSON.stringify(legacy)]]:[]);
+ if(oldDesign)store.set('forward2027-design-v1',oldDesign);
  const elements=new Map();
  const el=()=>({style:{},dataset:{},classList:{remove(){},toggle(){},add(){}},append(){},remove(){},addEventListener(){},setAttribute(){},removeAttribute(){},querySelector(){return null},click(){},innerHTML:'',textContent:''});
  const document={body:el(),getElementById(id){if(!elements.has(id))elements.set(id,el());return elements.get(id)},createElement:el,querySelectorAll(){return[]},addEventListener(){}};
@@ -70,8 +71,8 @@ test('notification system and mobile install remain explicit about app-closed li
 test('Streamlined retains distinct progress and daily activity without hero',()=>{
  const h=harness();const before=JSON.stringify(h.api.snapshot());
  const html=h.f.renderEditorialOverview();assert.match(html,/ed-today-tasks/);assert.match(html,/ed-today-habits/);assert.doesNotMatch(html,/My Space|Active projects/);assert.match(html,/Next reminder/);assert.match(html,/Daily Challenge/);assert.equal((html.match(/data-nav="learn"/g)||[]).length,1);assert.doesNotMatch(html,/class="hero"/);assert.match(html,/Goal progress/);assert.match(html,/Deep work/);
- h.f.chooseDesign('editorial');assert.equal(h.store.get('forward2027-design-v1'),'editorial');assert.equal(JSON.stringify(h.api.snapshot()),before);
- h.f.chooseDesign('classic');assert.equal(h.store.get('forward2027-design-v1'),'classic');assert.equal(JSON.stringify(h.api.snapshot()),before);
+ h.f.chooseDesign('editorial');assert.equal(h.store.get('forward2027-design-v2'),'editorial');assert.equal(JSON.stringify(h.api.snapshot()),before);
+ h.f.chooseDesign('classic');assert.equal(h.store.get('forward2027-design-v2'),'classic');assert.equal(JSON.stringify(h.api.snapshot()),before);
 });
 
 test('starter goals remain intact; pin, archive, restore and progress survive a reload',()=>{
@@ -100,4 +101,20 @@ test('goal editor can detach auto tracking or re-link a habit without changing h
  assert.equal(f.targetProgress(api.snapshot().goals.find(g=>g.id==='g_health')),2);assert.equal(api.snapshot().checkins['2027-01-04'].habits[0],'h_strength');
  f.saveEntity(form({title:'<script>alert(1)</script>',category:'skills',target:'3',unit:'tasks',tracking:'manual',current:'1',deadline:'',nextStep:'<img src=x>',why:''},''));
  assert.match(f.renderGoals(),/&lt;script&gt;/);assert.doesNotMatch(f.renderGoals(),/<script>/);assert.match(f.renderGoals(),/&lt;img src=x&gt;/);
+});
+
+test('Blueprint default and reversible layout preserve legacy presentation and v1 records',()=>{
+ const initial=harness().api.snapshot();initial.profile.theme='dark';initial.profile.accent='violet';
+ initial.tasks=[{id:'keep-blueprint',title:'Keep this task',due:'2027-01-01'}];
+ const h=harness(initial,'editorial'),before=JSON.stringify(h.api.snapshot());
+ assert.match(h.f.renderOverview(),/dashboard-blueprint/);
+ assert.match(h.f.renderOverview(),/blueprint-hero/);
+ for(const layout of ['classic','editorial','blueprint']){
+  h.f.chooseDesign(layout);
+  assert.equal(h.store.get('forward2027-design-v2'),layout);
+  assert.equal(JSON.stringify(h.api.snapshot()),before);
+ }
+ assert.equal(h.store.get('forward2027-design-v1'),'editorial');
+ assert.equal(h.api.snapshot().profile.theme,'dark');
+ assert.equal(h.api.snapshot().profile.accent,'violet');
 });
