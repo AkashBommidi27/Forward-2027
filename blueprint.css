@@ -343,7 +343,7 @@ body[data-design='blueprint'] .dash-goal-edit .ico{width:14px;height:14px}
  body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-archive'],
  body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-restore'],
  body[data-design='blueprint'] .managed-goal-actions .goal-action.goal-delete{width:34px;min-width:34px;height:38px;padding:7px;margin:0;font-size:0}
- body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='modal']{min-width:58px;padding:7px 9px;font-size:13px}
+ body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='modal']{min-width:58px;padding:7px 9px;font-size:14px}
  body[data-design='blueprint'] .managed-goal-actions .btn-primary{min-height:38px;padding:7px 8px;font-size:12px;white-space:nowrap}
  body[data-design='blueprint'] .managed-goal-actions .goal-action .ico{width:16px;height:16px}
  body[data-design='blueprint'] .goal-list .managed-goal h2{overflow-wrap:break-word;word-break:normal}

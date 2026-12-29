@@ -34,7 +34,8 @@ try{
    assert.ok(await page.locator('.learn-option').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16),'readable daily question options');
    await page.evaluate(()=>location.hash='goals');await page.locator('.managed-goal').first().waitFor();
    assert.ok(await page.locator('.managed-goal h2').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=18),'readable goal titles');
-   assert.ok(await page.locator('.goal-action').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=14),'readable goal actions');
+   assert.ok(await page.locator('.managed-goal .goal-action[data-action="modal"]').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=14&&el.textContent.includes('Edit')&&!!el.getAttribute('aria-label')),'readable Edit goal action');
+   assert.ok(await page.locator('.managed-goal .goal-action[data-action="goal-focus"]').first().evaluate(el=>!!el.getAttribute('aria-label')),'accessible goal pin action');
   }
   if(width===390){
    await page.evaluate(()=>{const now=new Date(),due=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');for(let i=0;i<13;i++)window.ForwardAPI.transact('task.create',{title:'Synthetic task '+i,due,priority:'normal'})});
@@ -166,7 +167,7 @@ try{
  await page.locator('.dashboard-blueprint').waitFor();
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:15000});
  await offline.setOffline(true);await page.reload();await page.locator('.dashboard-blueprint').waitFor();
- assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v14');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
+ assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v15');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
  assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
  await page.evaluate(()=>location.hash='learn');await page.locator('.learn-option').first().waitFor();assert.equal(await page.locator('.learn-option').count(),4);
  await offline.close();console.log('Offline cached Blueprint shell, fonts, icon and challenge passed');
