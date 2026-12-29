@@ -59,3 +59,10 @@ Four destinations: Today (actionable due tasks and scheduled habits), Planner (T
 ### Readability and dashboard hierarchy
 
 The shared type scale uses 16px body and fields on mobile, 14px controls/supporting text and restrained 12px captions (compact calendar/chart axes may be smaller). Labels and content wrap on narrow widths rather than shrinking. Home has four metric shortcuts, one daily-challenge link, bounded previews of tasks, habits and up to three focus goals, plus the next reminder. Goal status and progress actions are managed on My Goals. Keep the Classic/Streamlined spacing difference without fracturing the typography or creating duplicate action surfaces.
+
+## Blueprint (approved design C)
+- Blueprint loads after the legacy visual layers and scopes its rules to `body[data-design='blueprint']`. It uses navy #142f62, blue #174ccb, white #ffffff, and canvas #f8fafe; the dark preference uses coordinated navy surfaces. Semantic alert colors remain distinct.
+- Local DM Sans 400/700 (SIL OFL 1.1, license beside the fonts), 16px mobile body/fields and compact metric tiles. No new font network origin.
+- A single navy greeting/progress header preserves New task and Roadmap; four blue-tinted metric shortcuts lead to existing routes. Daily Challenge and bounded action previews remain. The mobile bottom navigation and assistant, account, reminders and Quick Add remain usable.
+- `forward2027-design-v2` defaults to Blueprint for the approved refresh. The old v1 design value is retained; Classic and Streamlined remain selectable. Blueprint theme is device-local in `forward2027-blueprint-theme-v1` and defaults to light, leaving the synced profile theme/accents and the v1 record schema untouched.
+- PWA keeps its canonical start URL and new icon PNGs/SVG. Cache v13 precaches the Blueprint CSS and font assets. Browser checks cover the full route set at 320, 390, 768, 1440 CSS px and test offline caching, design switching and mobile task persistence. The actual Android launcher controls publication and icon refresh timing.

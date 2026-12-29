@@ -101,3 +101,7 @@ Build a dependable, private, engaging personal growth companion for 2027 and bey
 ## Editorial focused information architecture
 - `editorial.js` is a presentation-only layer that partitions existing controls into accessible subviews and paginates records; never write or migrate app data from this layer. Keep the four root destinations and contextual actions rather than repeating preview cards.
 - Settings extensions must mount in the Editorial account or appearance slot; Classic retains existing rendering and insertion points.
+
+## Blueprint visual redesign (issue #31)
+- Default Blueprint layout is scoped in `blueprint.css`; locally bundled DM Sans 400/700 and directional icon assets ship via the existing build. Preserve Classic and Streamlined; Blueprint design/theme keys are device-local, never part of cloud snapshots. Do not change the version-1 record key or synced theme/accents for this visual change.
+- Run the existing browser checks including Blueprint routes at 320/390/768/1440px and offline cache checks before production deployment. Actual Android installation and account/inference acceptance still need physical device/auth tests.

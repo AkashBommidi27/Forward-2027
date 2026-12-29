@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Blueprint
+
+- Approved Blueprint appearance: navy header, white navigation, individually tinted blue dashboard tiles, compact hierarchy, locally bundled DM Sans, and the directional-fold app/favicons. Responsive styling is scoped to Blueprint.
+- Blueprint is the new default device-local design; Classic and Streamlined are still selectable. Blueprint light/dark/system preference is separate from the existing synced theme and accents. Existing v1 records, storage keys, cloud services, routes and notification logic are unchanged.
+- Cache v13 includes Blueprint CSS and both local font weights. Browser checks cover 320, 390, 768 and 1440px and cached offline loading.
+
 ## [Unreleased] — Readable mobile dashboard and manageable goals
 
 - Shared responsive typography: consistent text, metadata, fields and touch controls in Classic and Streamlined.

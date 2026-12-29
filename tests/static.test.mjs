@@ -11,7 +11,7 @@ const manifest = JSON.parse(read('manifest.webmanifest'));
 
 // Dependency-free, static contract checks. Browser end-to-end tests are planned.
 test('HTML entrypoint loads existing local assets', () => {
-  for (const file of ['app.css', 'enhancements.css', 'design-system.css', 'editorial.css', 'editorial.js', 'daily-questions.js', 'learning.js', 'app.js', 'companion.js', 'media.js', 'cloud-config.js', 'cloud.js', 'icon.svg', 'manifest.webmanifest']) {
+  for (const file of ['app.css', 'enhancements.css', 'design-system.css', 'editorial.css', 'blueprint.css', 'editorial.js', 'daily-questions.js', 'learning.js', 'app.js', 'companion.js', 'media.js', 'cloud-config.js', 'cloud.js', 'icon.svg', 'manifest.webmanifest']) {
     assert.ok(existsSync(resolve(root, file)), `${file} must exist`);
     assert.ok(html.includes(`"${file}"`), `${file} must be referenced by index.html`);
   }
@@ -27,7 +27,7 @@ test('PWA manifest has a valid local start and icon', () => {
 
 test('service worker precaches the app shell', () => {
   const sw = read('sw.js');
-  for (const file of ['index.html', 'app.css', 'enhancements.css', 'design-system.css', 'editorial.css', 'editorial.js', 'daily-questions.js', 'learning.js', 'app.js', 'companion.js', 'media.js', 'cloud-config.js', 'cloud.js', 'manifest.webmanifest', 'icon.svg']) {
+  for (const file of ['index.html', 'app.css', 'enhancements.css', 'design-system.css', 'editorial.css', 'blueprint.css', 'editorial.js', 'daily-questions.js', 'learning.js', 'app.js', 'companion.js', 'media.js', 'cloud-config.js', 'cloud.js', 'manifest.webmanifest', 'icon.svg']) {
     assert.ok(sw.includes(`./${file}`), `${file} must be precached`);
   }
 });
@@ -88,6 +88,22 @@ test('Quiet Momentum visual layer ships in PWA and Vercel and supports both them
  assert.match(css,/body\[data-theme='light'\]/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/--sidebar-accent/);
- assert.match(sw,/forward-2027-v12/);
+ assert.match(sw,/forward-2027-v13/);
  assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
+});
+
+test('Blueprint ships locally hosted DM Sans and the directional icon offline', () => {
+ const css=read('blueprint.css'),sw=read('sw.js'),build=read('scripts/build.mjs');
+ for(const asset of ['blueprint.css','dm-sans-regular.ttf','dm-sans-bold.ttf']){
+  assert.ok(existsSync(resolve(root,asset)));
+  assert.ok(sw.includes('./'+asset));
+  assert.ok(build.includes(asset));
+ }
+ assert.match(css,/font-family:'DM Sans'/);
+ assert.ok(!css.includes('@import'));
+ assert.ok(existsSync(resolve(root,'DM-Sans-OFL.txt')));
+ assert.equal(manifest.start_url,'./index.html');
+ assert.equal(manifest.theme_color,'#ffffff');
+ assert.match(read('icon.svg'),/#164DCE/);
+ assert.match(read('app.js'),/let visualDesign='blueprint',blueprintTheme='light'/);
 });
