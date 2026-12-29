@@ -8,16 +8,11 @@
 
 > **Release:** v0.3.x integration deployed, **not yet production-accepted**. Local features work; cloud/AI infrastructure exists, but real sign-in, data sync and inference must pass the checklist before claims of end-to-end operation. See [Deployment](docs/DEPLOYMENT.md).
 
-## Visual design — Blueprint, Classic and Streamlined
+## Visual design — Blueprint light and Atlantic dark
 
-**Blueprint** is the new default: a white workspace, navy heading, four blue-tinted tiles, DM Sans typography (bundled locally under SIL OFL 1.1), and a directional-fold app icon. It defaults to light; choose dark or system appearance in Settings. Classic and Streamlined are still available and retain their prior account theme and custom accent controls. All three layouts use the same records, routes and functionality. On mobile, body text and fields use 16px with 14px controls/supporting text. Choose a design in Settings → Workspace design (or open `/?design=blueprint`, `/?design=classic`, or `/?design=streamlined`). Layout and Blueprint theme preferences are device-local; they do not change account snapshots.
+One workspace, two device-local appearances: **Blueprint light** (navy, blue and white) and **Atlantic dark** (deep navy, slate borders and luminous blue). Both keep the approved Blueprint layout, locally bundled DM Sans under SIL OFL 1.1, and directional-fold app icon. Select either appearance in Settings → Appearance; it takes effect immediately and persists on reload. Old Classic/Streamlined links resolve to Blueprint; all tasks, notes, goals, recordings, account settings and other records remain unchanged. The previously synced theme and accent values are retained in backups, but no longer offer additional UI variants.
 
-Home displays tasks due, habit completion, goal progress and deep work today, plus a single Daily Challenge entry, up to four priorities and habits, up to three focus/approaching goals and the next reminder. Full lists remain in their dedicated views. See [the design contract](docs/DESIGN_SYSTEM.md).
-
-### Manage your goals
-
-All starter goals are yours to edit or remove. Choose a meaningful name, target, unit, next action and optional deadline, and a progress source: manual, linked habit or weekly reviews. Pin up to three unfinished goals to Home. Archive a goal to remove it from the active plan without deleting it; restore from Archived anytime. Reached targets move to Done automatically. Delete remains a separate confirmed, permanent action. Archived goals are excluded from dashboard and insights progress. All changes use the existing v1 local backup and account snapshots, so old goals and check-ins are preserved.
-
+The shared line icon vocabulary is bundled in the app, with readable labels, semantic states and no third-party icon dependency. User-written content and existing habit icon metadata are preserved; legacy custom habit symbols display as category icons. The responsive layout uses wrapping rather than hiding long records.
 
 ## App features
 
@@ -44,7 +39,7 @@ All starter goals are yours to edit or remove. Choose a meaningful name, target,
 
 - Capture an idea in **My Space → Ideas**; promote a promising idea into a project without deleting the original.
 - Use **Projects** for outcomes, status, target dates, next steps and a checklist. Use **Watchlist** for films, series, books and courses, and **Collections** for named personal lists (e.g. travel, purchases, resources).
-- Classic retains Quick Add and its original navigation. Editorial uses contextual Add buttons and the Today, Planner, My Space and More destinations; notes appear as a My Space tab.
+- Blueprint keeps Quick Add, contextual actions and four mobile navigation destinations.
 - Install through Android Chrome's menu (Install app / Add to Home screen). Keep using the same HTTPS URL; open online and restart or refresh after saving edits to pick up a new release.
 - Reminders support dates outside 2027. Recurrences continue until paused or deleted. Phone alerts use the service-worker notification method; enable permission on the device. Test chime/ring to unlock audio for the current open session. Ring stops after 15 seconds or on Stop ring. Android controls system sound and permission; closed-app push and exact alarms are not implemented. Export to calendar for external notifications, or use Android Clock for a critical alarm.
 
@@ -121,7 +116,7 @@ docs/                     Architecture, operations, product decisions
 **No-domain sign-in option:** FORWARD includes a `Continue with Google` button. It requires a one-time Google OAuth client configured in Supabase, but **no custom domain, SMTP service, or FORWARD confirmation emails**. See [Google OAuth setup](docs/DEPLOYMENT.md#google-sign-in-without-a-custom-domain-recommended). Email/password recovery still requires reliable SMTP.
 
 ### Streamlined workspace, voice and files
-The former Editorial comparison is now Streamlined. Open `?design=streamlined` or choose it in Settings; the old Editorial link aliases it. Classic retains its original layout. Both use the same records, light/dark settings and accent palettes.
+Historical Streamlined/Classic comparisons were retired in favor of Blueprint light and Atlantic dark. Existing records, voice and file functionality are unchanged.
 
 In Ask FORWARD, the microphone dictates into the text field for review before sending; Read reply aloud uses the device speech engine. Browser dictation may process audio remotely and is not available in all browsers. Android keyboard dictation is a fallback.
 

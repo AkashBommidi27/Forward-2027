@@ -1,6 +1,7 @@
 /* Daily Challenge: offline questions, account-synced preferences, opt-in device push. */
 (()=>{
 'use strict';
+const uiIcon=name=>window.ForwardIcons?.render(name)||'';
 const Q=window.ForwardQuestions,api=()=>window.ForwardAPI,cloud=()=>window.ForwardCloud;
 const PUBLIC_KEY='BBahw6s9OfaJ_42wFDeVC63cG68LVHY5mN7HAEZhGX7-n8FM-pthN0iDiX3YhQdxi8YAY2up23lSPnJHXLns3gg';
 const DEVICE='forward-daily-push-account-v1';
@@ -13,7 +14,7 @@ function boundAccount(){try{return localStorage.getItem(DEVICE)}catch{return nul
 function bindAccount(id){try{id?localStorage.setItem(DEVICE,id):localStorage.removeItem(DEVICE)}catch{}}
 async function registration(){if(!supported())throw Error('Web push is not supported here. Use Android Chrome or calendar.');return Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Offline app is not ready. Reload and try again.')),7000))])}
 function keyBytes(value){return Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-value.length%4)%4)),x=>x.charCodeAt(0))}
-function options(q,choice,preview=false){return q.options.map((o,i)=>{const answered=choice!==null;return '<button type="button" class="learn-option '+(answered?(o.correct?'learn-correct':choice===i?'learn-incorrect':''):'')+'" data-learn-choice="'+i+'" data-question="'+esc(q.id)+'" '+(answered?'disabled':'')+'><span class="learn-letter">'+String.fromCharCode(65+i)+'</span><span>'+esc(o.text)+'</span>'+(answered&&o.correct?'<span class="learn-indicator">✓</span>':answered&&choice===i?'<span class="learn-indicator">×</span>':'')+'</button>'}).join('')}
+function options(q,choice,preview=false){return q.options.map((o,i)=>{const answered=choice!==null;return '<button type="button" class="learn-option '+(answered?(o.correct?'learn-correct':choice===i?'learn-incorrect':''):'')+'" data-learn-choice="'+i+'" data-question="'+esc(q.id)+'" '+(answered?'disabled':'')+'><span class="learn-letter">'+String.fromCharCode(65+i)+'</span><span>'+esc(o.text)+'</span>'+(answered&&o.correct?'<span class="learn-indicator">'+uiIcon('check')+'<span class="visually-hidden">Correct answer</span></span>':answered&&choice===i?'<span class="learn-indicator">'+uiIcon('x')+'<span class="visually-hidden">Incorrect answer</span></span>':'')+'</button>'}).join('')}
 function explanation(q,choice){return choice===null?'':'<div class="learn-explanation"><strong>'+ (q.options[choice]?.correct?'Correct!':'Here’s how to think about it')+'</strong><p>'+esc(q.explanation)+'</p></div>'}
 function render(){
  const p=prefs(),day=Q.dayNow(),future=day<Q.START,stat=Q.stats(p.answers,day),r=p.answers[day];

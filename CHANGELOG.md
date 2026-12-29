@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased] — Blueprint polish and Atlantic dark
+
+- Retired Classic and Streamlined selection. One Blueprint layout, two immediate device-local choices: light and Atlantic dark. Old layout links resolve to Blueprint without rewriting account records or removing synced preferences.
+- Replaced system emoji and decorative symbols with a shared, accessible outline icon vocabulary. Existing habit metadata and user-authored text remain intact; habit icons use descriptive options rather than raw emojis.
+- Tightened borders, tiles, form spacing, action groups, long record wrapping, money rows and assistant controls in both themes. Expanded responsive regressions to both themes, four viewport widths, dialogs, and long synthetic records.
+- Cache v14 refreshes the PWA assets while retaining the canonical install URL and record storage keys.
+
 ## [Unreleased] — Blueprint
 
 - Approved Blueprint appearance: navy header, white navigation, individually tinted blue dashboard tiles, compact hierarchy, locally bundled DM Sans, and the directional-fold app/favicons. Responsive styling is scoped to Blueprint.

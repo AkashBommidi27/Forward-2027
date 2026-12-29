@@ -38,7 +38,8 @@ Responsive layouts, searchable notes, theme palettes, privacy preferences and ru
 - [ ] Confirm mobile visual comfort, account sync and PWA refresh on the user's physical Android phone.
 
 ## Blueprint visual refresh
-- [x] Navy/blue/white design, local DM Sans, compact dashboard and directional app icon; Classic and Streamlined remain selectable.
+- [x] Navy/blue/white design, local DM Sans, compact dashboard and directional app icon.
+- [x] Consolidate to Blueprint light and Atlantic dark, with shared outline icons and responsive spacing.
 - [ ] Confirm visual comfort and launcher icon refresh on a physical Android phone.
 
 ## v0.4.0 — Reliability and mobile (not shipped; issues #2 and #3)

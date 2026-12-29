@@ -1,6 +1,7 @@
 /* Explicit voice controls and authenticated file storage; no uploads to the AI. */
 (()=>{
 'use strict';
+const uiIcon=name=>window.ForwardIcons?.render(name)||'';
 const $=s=>document.querySelector(s),api=window.ForwardAPI,cloud=()=>window.ForwardCloud,files=()=>cloud()?.files;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let current='',epoch=0,records=[],offset=0,more=false,staged=null,previewUrls=[],recorder=null,stream=null,timer=null,recordingPending=false,recognition=null,speaking=false,busy=false,loading=false;
@@ -74,7 +75,7 @@ function voiceStatus(str){const status=$('#assistant-voice-status');if(status)st
 function stopSpeech(){
  if(recognition){const r=recognition;recognition=null;r.onresult=null;r.onend=null;r.onerror=null;try{r.abort()}catch(_){}}
  if(speaking){window.speechSynthesis?.cancel();speaking=false}
- const b=$('#assistant-mic');if(b){b.textContent='🎙';b.setAttribute('aria-pressed','false')}voiceStatus('');
+ const b=$('#assistant-mic');if(b){b.innerHTML=uiIcon('mic');b.setAttribute('aria-pressed','false')}voiceStatus('');
 }
 function dictate(){
  if(recognition){stopSpeech();return}const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -85,7 +86,7 @@ function dictate(){
   r.onresult=e=>{if(recognition!==r)return;field.value=(previous+' '+Array.from(e.results).map(x=>x[0].transcript).join(' ')).trim().slice(0,1000);field.focus()};
   r.onerror=e=>{if(recognition===r){stopSpeech();voiceStatus('Dictation unavailable: '+e.error)}};
   r.onend=()=>{if(recognition===r){stopSpeech();voiceStatus('Review the dictated text, then send.')}};
-  r.start();$('#assistant-mic').textContent='■';$('#assistant-mic').setAttribute('aria-pressed','true');voiceStatus('Listening…');
+  r.start();$('#assistant-mic').innerHTML=uiIcon('stop');$('#assistant-mic').setAttribute('aria-pressed','true');voiceStatus('Listening…');
  }catch(err){stopSpeech();voiceStatus('Microphone unavailable. Use keyboard dictation.')}
 }
 function readReply(){
