@@ -2,10 +2,15 @@
 
 ## [Unreleased] — Blueprint polish and Atlantic dark
 
+- Removed duplicate dashboard metric tiles and redundant empty-state actions.
+- Made goal editing explicit from Home and clearer on every goal card.
+- Reworked reminder controls for natural text wrapping and small screens.
+- Flattened repeated mobile card surfaces, improved My Space search layout, and removed repeated empty-state counts.
+
 - Retired Classic and Streamlined selection. One Blueprint layout, two immediate device-local choices: light and Atlantic dark. Old layout links resolve to Blueprint without rewriting account records or removing synced preferences.
 - Replaced system emoji and decorative symbols with a shared, accessible outline icon vocabulary. Existing habit metadata and user-authored text remain intact; habit icons use descriptive options rather than raw emojis.
 - Tightened borders, tiles, form spacing, action groups, long record wrapping, money rows and assistant controls in both themes. Expanded responsive regressions to both themes, four viewport widths, dialogs, and long synthetic records.
-- Cache v14 refreshes the PWA assets while retaining the canonical install URL and record storage keys.
+- Cache v15 refreshes the PWA assets while retaining the canonical install URL and record storage keys.
 
 ## [Unreleased] — Blueprint
 
