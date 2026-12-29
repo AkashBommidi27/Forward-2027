@@ -86,13 +86,14 @@ try{
    const dims=await page.evaluate(()=>({w:innerWidth,doc:document.documentElement.scrollWidth}));assert.ok(dims.doc<=dims.w+2,'light dashboard overflow');
    await page.evaluate(()=>location.hash='goals');await page.locator('.goal-list').waitFor();assert.ok(await page.locator('.managed-goal h2').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=18));
   }
-  const originalSnapshot=await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot()));
+  // Persist the synthetic guest workspace first; a fresh unsaved starter plan has a new createdAt on each load.
+  const originalSnapshot=await page.evaluate(()=>{const snapshot=JSON.stringify(window.ForwardAPI.snapshot());localStorage.setItem('forward2027-data-v1',snapshot);return snapshot});
   await page.goto(origin+'/?design=blueprint#overview');
   await page.locator('.dashboard-blueprint .blueprint-hero').waitFor();
   assert.equal(await page.locator('body').getAttribute('data-theme'),'light');
   assert.equal(await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot())),originalSnapshot,'presentation must not mutate the workspace');
   await page.evaluate(()=>Promise.all([document.fonts.load('400 16px "DM Sans"'),document.fonts.load('700 16px "DM Sans"')]));
-  assert.ok(await page.evaluate(()=>[...document.fonts].filter(f=>f.family==='DM Sans'&&f.status==='loaded').length===2),'local DM Sans fonts loaded');
+  assert.ok(await page.evaluate(()=>[...document.fonts].filter(f=>f.family.replace(/["']/g,'')==='DM Sans'&&f.status==='loaded').length===2),'local DM Sans fonts loaded');
   assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
   assert.equal(await page.locator('.dashboard-challenge').count(),1);
   const tileColors=await page.locator('.dashboard-metrics .dash-metric').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor));
