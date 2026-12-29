@@ -314,3 +314,76 @@ body[data-design='blueprint'] .topbar-right #open-agent{display:inline-flex;alig
  body[data-design='blueprint'] .mood-option{font-size:10px}
  body[data-design='blueprint'] .task-actions{gap:0}
 }
+
+/* Responsive polish: reduce repeated surfaces and preserve natural text wrapping. */
+body[data-design='blueprint'] .page,body[data-design='blueprint'] .modal,
+body[data-design='blueprint'] .companion-panel,body[data-design='blueprint'] .companion-note-dialog{overflow-wrap:break-word;word-break:normal}
+body[data-design='blueprint'] .page .btn,body[data-design='blueprint'] .page .chip,
+body[data-design='blueprint'] .page .goal-action{overflow-wrap:break-word;word-break:normal}
+body[data-design='blueprint'] .dashboard-blueprint .dashboard-metrics{display:none!important}
+body[data-design='blueprint'] .dash-goal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+body[data-design='blueprint'] .dash-goal-name{display:block;flex:1;min-width:0;cursor:default;overflow-wrap:break-word}
+body[data-design='blueprint'] .dash-goal-edit{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;min-height:34px;padding:5px 9px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--blueprint-action);font:inherit;font-size:12px;font-weight:650;white-space:nowrap}
+body[data-design='blueprint'] .dash-goal-edit .ico{width:14px;height:14px}
+@media(max-width:780px){
+ body[data-design='blueprint'] .page .panel:not(.space-empty){background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;padding:16px 0}
+ body[data-design='blueprint'] .page .panel:last-child{border-bottom:0}
+ body[data-design='blueprint'] .dashboard-blueprint .dash-panel{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;padding:14px 0}
+ body[data-design='blueprint'] .dashboard-blueprint .dash-panel:last-child{border-bottom:0}
+ body[data-design='blueprint'] .dashboard-blueprint .panel-head{margin-bottom:8px}
+ body[data-design='blueprint'] .page .stat-card{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;padding:10px 0;min-height:0}
+ body[data-design='blueprint'] .page .stats-grid{gap:8px 14px}
+ body[data-design='blueprint'] .page .stat-value{margin:5px 0 3px}
+ body[data-design='blueprint'] .goal-list .managed-goal{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;padding:14px 0;gap:8px}
+ body[data-design='blueprint'] .goal-list .managed-goal:last-child{border-bottom:0}
+ body[data-design='blueprint'] .managed-goal-actions{flex-wrap:nowrap;gap:5px;padding-top:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+ body[data-design='blueprint'] .managed-goal-actions::-webkit-scrollbar{display:none}
+ body[data-design='blueprint'] .managed-goal-actions .goal-action{flex:0 0 auto;min-height:38px;white-space:nowrap;overflow-wrap:normal}
+ body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-focus'],
+ body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-archive'],
+ body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-restore'],
+ body[data-design='blueprint'] .managed-goal-actions .goal-action.goal-delete{width:34px;min-width:34px;height:38px;padding:7px;margin:0;font-size:0}
+ body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='modal']{min-width:58px;padding:7px 9px;font-size:13px}
+ body[data-design='blueprint'] .managed-goal-actions .btn-primary{min-height:38px;padding:7px 8px;font-size:12px;white-space:nowrap}
+ body[data-design='blueprint'] .managed-goal-actions .goal-action .ico{width:16px;height:16px}
+ body[data-design='blueprint'] .goal-list .managed-goal h2{overflow-wrap:break-word;word-break:normal}
+ body[data-design='blueprint'] .page:has(.goal-list) .page-heading{flex-direction:row;align-items:flex-start;gap:10px}
+ body[data-design='blueprint'] .page:has(.goal-list) .page-heading>div{width:auto;flex:1;min-width:0}
+ body[data-design='blueprint'] .page:has(.goal-list) .page-heading>.btn{flex:none;white-space:nowrap;padding:8px 10px}
+ body[data-design='blueprint'] .space-shortcuts{gap:0 12px;margin-bottom:12px}
+ body[data-design='blueprint'] .space-shortcut{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;padding:10px 2px}
+ body[data-design='blueprint'] .space-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+ body[data-design='blueprint'] .space-toolbar .input{grid-column:1/-1;grid-row:1;width:100%;min-width:0}
+ body[data-design='blueprint'] .space-toolbar .chip{grid-column:1}
+ body[data-design='blueprint'] .space-toolbar [data-nav='notes']{grid-column:2}
+ body[data-design='blueprint'] .space-toolbar [data-nav='files']{grid-column:3}
+ body[data-design='blueprint'] .space-empty .btn,body[data-design='blueprint'] .note-empty .btn{display:none!important}
+ body[data-design='blueprint'] .space-empty{background:transparent;border:1px dashed var(--border);box-shadow:none}
+ body[data-design='blueprint'] .note-empty{background:transparent;border:1px dashed var(--border);padding:16px 12px}
+ body[data-design='blueprint'] .habit-card{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;padding:12px 0}
+ body[data-design='blueprint'] .quarter-grid{gap:0}
+ body[data-design='blueprint'] .quarter{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;padding:12px 0}
+ body[data-design='blueprint'] .quarter:last-child{border-bottom:0}
+ body[data-design='blueprint'] .reminder-row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;margin:0}
+ body[data-design='blueprint'] .reminder-time{min-width:0;font-size:16px}
+ body[data-design='blueprint'] .reminder-info{min-width:0}
+ body[data-design='blueprint'] .reminder-info strong{display:block;font-size:14px;line-height:1.35;overflow-wrap:break-word;word-break:normal}
+ body[data-design='blueprint'] .reminder-info p{font-size:12px;line-height:1.35;overflow-wrap:break-word;word-break:normal}
+ body[data-design='blueprint'] .reminder-actions{display:flex;align-items:center;gap:4px;flex:none}
+ body[data-design='blueprint'] .reminder-actions .toggle{width:36px;flex:none}
+ body[data-design='blueprint'] .reminder-actions .icon-tiny{width:32px;height:34px}
+ body[data-design='blueprint'] .page .panel-head{align-items:flex-start}
+ body[data-design='blueprint'] .page .panel-head>div{min-width:0}
+ body[data-design='blueprint'] .page .panel-head>button{flex:none}
+}
+@media(max-width:380px){
+ body[data-design='blueprint'] .reminder-row{grid-template-columns:54px minmax(0,1fr);grid-template-areas:'time info' 'actions actions'}
+ body[data-design='blueprint'] .reminder-time{grid-area:time}
+ body[data-design='blueprint'] .reminder-info{grid-area:info}
+ body[data-design='blueprint'] .reminder-actions{grid-area:actions;justify-content:flex-end}
+}
+/* Keep one clear creation action per empty state; the page header already owns it. */
+body[data-design='blueprint'] .space-empty .btn,
+body[data-design='blueprint'] .note-empty .btn{display:none!important}
+/* Author button styles must never override the HTML hidden state. */
+body[data-design='blueprint'] [hidden]{display:none!important}

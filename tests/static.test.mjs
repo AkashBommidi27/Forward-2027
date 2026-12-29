@@ -88,7 +88,7 @@ test('Quiet Momentum visual layer ships in PWA and Vercel and supports both them
  assert.match(css,/body\[data-theme='light'\]/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/--sidebar-accent/);
- assert.match(sw,/forward-2027-v14/);
+ assert.match(sw,/forward-2027-v15/);
  assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
 });
 
@@ -106,4 +106,19 @@ test('Blueprint ships locally hosted DM Sans and the directional icon offline', 
  assert.equal(manifest.theme_color,'#ffffff');
  assert.match(read('icon.svg'),/#164DCE/);
  assert.match(read('app.js'),/let visualDesign='blueprint',blueprintTheme='light'/);
+});
+
+
+test('Blueprint responsive polish removes duplicate actions and exposes goal editing', () => {
+ const css=read('blueprint.css'), app=read('app.js');
+ assert.match(css,/dashboard-blueprint \.dashboard-metrics\{display:none/);
+ assert.match(css,/overflow-wrap:break-word/);
+ assert.match(css,/reminder-row\{display:grid/);
+ assert.match(css,/note-empty \.btn\{display:none/);
+ assert.match(css,/\[hidden\]\{display:none!important\}/);
+ assert.match(app,/class=\"dash-goal-edit\"/);
+ assert.match(app,/class=\"reminder-actions\"/);
+ assert.match(app,/Your journal is ready/);
+ assert.match(app,/panel-sub">\$\{escapeHTML\(dayName\(d\)\)\}<\/div>/);
+ assert.match(app,/aria-label=\"Edit goal:/);
 });
