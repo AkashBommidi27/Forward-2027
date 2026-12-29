@@ -42,7 +42,7 @@ async function handleSession(session){
      if(hasPending){
        if(revision!==remote.revision){blocked=true;dirty=true;status('Sync conflict · export backup','error');refreshPanel();return;}
        dirty=true;queueSave();
-     }else{setAccountRevision(remote.revision);window.ForwardAPI.acceptCloudSnapshot(remote.data);status('Synced ✓','ok');}
+     }else{setAccountRevision(remote.revision);window.ForwardAPI.acceptCloudSnapshot(remote.data);status('Synced','ok');}
    }else{
      const guest=window.ForwardAPI.guestSnapshot();
      const hasGuestRecords=guest&&(['notes','tasks','journal','transactions','weeklyReviews','workspaceItems'].some(k=>(guest[k]||[]).length)||Object.keys(guest.checkins||{}).length);
@@ -76,7 +76,7 @@ async function flush(){
    }
    setAccountRevision(data);dirty=generation!==saveGen;
    if(!dirty)localStorage.removeItem(pendingKey(accountId));
-   status(dirty?'Saving newer changes…':'Synced ✓',dirty?'warning':'ok');
+   status(dirty?'Saving newer changes…':'Synced',dirty?'warning':'ok');
    if(dirty)queueSave();return true;
  }catch(e){if(epoch===currentAccountEpoch){dirty=true;status('Offline · changes pending','warning')}return false;}
  finally{saving=false;}
@@ -94,7 +94,7 @@ async function refreshRemote(){
  const id=user.id,epoch=currentAccountEpoch;
  const remote=await getRemote(id);
  if(epoch!==currentAccountEpoch||!remote)return;
- if(remote.revision>revision){setAccountRevision(remote.revision);window.ForwardAPI.acceptCloudSnapshot(remote.data);status('Synced from another device ✓','ok');refreshPanel()}
+ if(remote.revision>revision){setAccountRevision(remote.revision);window.ForwardAPI.acceptCloudSnapshot(remote.data);status('Synced from another device','ok');refreshPanel()}
 }
 async function resolveConflict(){
  if(!blocked||!user)return;
@@ -102,7 +102,7 @@ async function resolveConflict(){
  const choice=prompt('SYNC CONFLICT. FIRST export a JSON backup from Settings. Type CLOUD to use the saved cloud version, or DEVICE to replace the cloud version with this device. Anything else cancels.','');
  if(choice==='CLOUD'){
    blocked=false;dirty=false;localStorage.removeItem(pendingKey(user.id));setAccountRevision(cloud.revision);
-   window.ForwardAPI.acceptCloudSnapshot(cloud.data);status('Cloud version loaded ✓','ok');
+   window.ForwardAPI.acceptCloudSnapshot(cloud.data);status('Cloud version loaded','ok');
  }else if(choice==='DEVICE'){
    blocked=false;setAccountRevision(cloud.revision);dirty=true;queueSave();
  }else{status('Conflict · action required','error');}
@@ -110,13 +110,13 @@ async function resolveConflict(){
 }
 function shareOption(key,label,details,profile){return `<label class="pref-check"><input type="checkbox" name="${key}" ${profile?.[key]?'checked':''}><span><strong>${label}</strong><small>${details}</small></span></label>`;}
 function panel(){
- const before='<section class="panel forward-cloud-panel" id="cloud-account"><div class="panel-head"><div><div class="panel-title">☁ Accounts & cross-device sync</div><div class="panel-sub">Private, account-specific workspace</div></div></div>';
+ const before='<section class="panel forward-cloud-panel" id="cloud-account"><div class="panel-head"><div><div class="panel-title">Accounts & cross-device sync</div><div class="panel-sub">Private, account-specific workspace</div></div></div>';
  if(!active)return before+`<div class="notice"><strong>Cloud backend not configured.</strong><p>This app is usable offline, but accounts and device syncing are not activated on this deployment. The project owner must configure Supabase and deploy the database migration. No data is being uploaded.</p></div></section>`;
  if(!client)return before+`<p class="small muted">Cloud SDK unavailable. Connect to the internet to sign in.</p></section>`;
  if(recoveryMode)return before+`<p class="small muted">Your password-reset link has been verified. Choose a new password below.</p><form id="forward-password-reset" class="forward-auth-form"><label>New password (8+ characters)<input class="input" type="password" name="new-password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>Confirm new password<input class="input" type="password" name="confirm-password" autocomplete="new-password" minlength="8" maxlength="128" required></label><div class="forward-auth-actions"><button class="btn btn-primary" type="submit">Update password</button></div></form></section>`;
  if(!user)return before+`<p class="small muted">Sign in with the same account on multiple devices to synchronize your goals, notes, habits and preferences. Different accounts cannot access each other's records.</p><div class="forward-auth-actions"><button class="btn btn-primary" id="forward-google-signin" type="button">Continue with Google</button></div><p class="small muted">Recommended: Google sign-in does not need FORWARD confirmation emails or a custom domain. Or use email below if your email provider is configured.</p><form id="forward-auth" class="forward-auth-form"><label>Email<input class="input" type="email" name="email" autocomplete="username" maxlength="254" required></label><label>Password (8+ characters)<input class="input" type="password" name="password" autocomplete="current-password" minlength="8"></label><div class="forward-auth-actions"><button class="btn btn-primary" name="intent" value="login" type="submit">Sign in</button><button class="btn btn-outline" name="intent" value="signup" type="submit">Create account</button><button class="btn btn-outline" name="intent" value="magic" type="submit">Email link</button><button class="btn btn-outline" name="intent" value="forgot" type="submit">Forgot password?</button></div></form><p class="small muted">An account may require email confirmation. Back up existing guest records before switching browsers.</p></section>`;
  const profile=window.ForwardAPI.snapshot().profile;
- return before+`<p class="small">Signed in as <strong>${escape(user.email||'Account')}</strong></p><p class="small muted">Sync status: <span id="cloud-status" class="pill">${blocked?'Conflict · resolve':dirty?'Changes pending':'Synced ✓'}</span></p><div class="forward-auth-actions"><button id="sync-refresh" class="btn btn-outline btn-small" type="button">Check for updates</button><button id="sync-resolve" class="btn btn-outline btn-small" type="button" ${blocked?'':'hidden'}>Resolve conflict</button><button id="sync-logout" class="btn btn-outline btn-small" type="button">Sign out</button></div><hr><div class="panel-title">✦ AI assistant permissions</div><p class="small muted">The LLM runs server-side when configured. Only your approved data categories may be included in a model request. Requests may be processed by the model provider. The assistant never performs a proposed action without your confirmation.</p><form id="forward-ai-consent">${shareOption('allowAi','Enable secure LLM assistant','Requires a configured server-side model key.',profile)}${shareOption('aiShareNotes','Allow note contents','Notes can contain sensitive information.',profile)}${shareOption('aiShareJournal','Allow journal entries','Journal reflections may be highly personal.',profile)}${shareOption('aiShareWellness','Allow wellness check-ins','Sleep, mood and activity information.',profile)}${shareOption('aiShareFinances','Allow financial entries','Amounts and categories from finance logs.',profile)}<button class="btn btn-primary" type="submit">Save AI permissions</button></form><p class="small muted">Local account caches are not encrypted on this device. Use a trusted device and export backups regularly.</p></section>`;
+ return before+`<p class="small">Signed in as <strong>${escape(user.email||'Account')}</strong></p><p class="small muted">Sync status: <span id="cloud-status" class="pill">${blocked?'Conflict · resolve':dirty?'Changes pending':'Synced'}</span></p><div class="forward-auth-actions"><button id="sync-refresh" class="btn btn-outline btn-small" type="button">Check for updates</button><button id="sync-resolve" class="btn btn-outline btn-small" type="button" ${blocked?'':'hidden'}>Resolve conflict</button><button id="sync-logout" class="btn btn-outline btn-small" type="button">Sign out</button></div><hr><div class="panel-title">AI assistant permissions</div><p class="small muted">The LLM runs server-side when configured. Only your approved data categories may be included in a model request. Requests may be processed by the model provider. The assistant never performs a proposed action without your confirmation.</p><form id="forward-ai-consent">${shareOption('allowAi','Enable secure LLM assistant','Requires a configured server-side model key.',profile)}${shareOption('aiShareNotes','Allow note contents','Notes can contain sensitive information.',profile)}${shareOption('aiShareJournal','Allow journal entries','Journal reflections may be highly personal.',profile)}${shareOption('aiShareWellness','Allow wellness check-ins','Sleep, mood and activity information.',profile)}${shareOption('aiShareFinances','Allow financial entries','Amounts and categories from finance logs.',profile)}<button class="btn btn-primary" type="submit">Save AI permissions</button></form><p class="small muted">Local account caches are not encrypted on this device. Use a trusted device and export backups regularly.</p></section>`;
 }
 function refreshPanel(){
  if(location.hash!=='#settings')return;

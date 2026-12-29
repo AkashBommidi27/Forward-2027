@@ -12,7 +12,7 @@ function harness(legacy,oldDesign){
  const window={addEventListener(){},dispatchEvent(){},scrollTo(){}};
  const context={document,window,FormData:class{constructor(form){this.values=form.values}entries(){return Object.entries(this.values)}},location:{hash:'',protocol:'http:'},navigator:{},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},Date,Intl,URL,structuredClone,crypto:globalThis.crypto,CustomEvent:class{},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},confirm:()=>true,console};
  // Execute the real application functions while leaving browser-only startup to device smoke tests.
- const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,renderOverview,renderGoals,goalSummary,focusGoals,planGoals,targetProgress,setGoalFlag,saveEntity,chooseDesign};})();');
+ const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,renderOverview,renderGoals,goalSummary,focusGoals,planGoals,targetProgress,setGoalFlag,saveEntity,chooseDesign,chooseBlueprintTheme,renderSettings,habitIcon,habitIconOptions};})();');
  assert.notEqual(code,source,'test hook insertion must match app startup');
  vm.runInNewContext(code,context);
  return {api:window.ForwardAPI, f:window.test, store, elements};
@@ -68,11 +68,11 @@ test('notification system and mobile install remain explicit about app-closed li
  assert.match(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/notificationclick/);
 });
 
-test('Streamlined retains distinct progress and daily activity without hero',()=>{
+test('Dashboard retains distinct progress and daily activity without duplicate previews',()=>{
  const h=harness();const before=JSON.stringify(h.api.snapshot());
  const html=h.f.renderEditorialOverview();assert.match(html,/ed-today-tasks/);assert.match(html,/ed-today-habits/);assert.doesNotMatch(html,/My Space|Active projects/);assert.match(html,/Next reminder/);assert.match(html,/Daily Challenge/);assert.equal((html.match(/data-nav="learn"/g)||[]).length,1);assert.doesNotMatch(html,/class="hero"/);assert.match(html,/Goal progress/);assert.match(html,/Deep work/);
- h.f.chooseDesign('editorial');assert.equal(h.store.get('forward2027-design-v2'),'editorial');assert.equal(JSON.stringify(h.api.snapshot()),before);
- h.f.chooseDesign('classic');assert.equal(h.store.get('forward2027-design-v2'),'classic');assert.equal(JSON.stringify(h.api.snapshot()),before);
+ h.f.chooseDesign('editorial');assert.equal(h.store.get('forward2027-design-v2'),'blueprint');assert.equal(JSON.stringify(h.api.snapshot()),before);
+ h.f.chooseDesign('classic');assert.equal(h.store.get('forward2027-design-v2'),'blueprint');assert.equal(JSON.stringify(h.api.snapshot()),before);
 });
 
 test('starter goals remain intact; pin, archive, restore and progress survive a reload',()=>{
@@ -103,7 +103,7 @@ test('goal editor can detach auto tracking or re-link a habit without changing h
  assert.match(f.renderGoals(),/&lt;script&gt;/);assert.doesNotMatch(f.renderGoals(),/<script>/);assert.match(f.renderGoals(),/&lt;img src=x&gt;/);
 });
 
-test('Blueprint default and reversible layout preserve legacy presentation and v1 records',()=>{
+test('Only Blueprint light and Atlantic dark remain selectable; v1 records and old profile preferences survive',()=>{
  const initial=harness().api.snapshot();initial.profile.theme='dark';initial.profile.accent='violet';
  initial.tasks=[{id:'keep-blueprint',title:'Keep this task',due:'2027-01-01'}];
  const h=harness(initial,'editorial'),before=JSON.stringify(h.api.snapshot());
@@ -111,10 +111,20 @@ test('Blueprint default and reversible layout preserve legacy presentation and v
  assert.match(h.f.renderOverview(),/blueprint-hero/);
  for(const layout of ['classic','editorial','blueprint']){
   h.f.chooseDesign(layout);
-  assert.equal(h.store.get('forward2027-design-v2'),layout);
+  assert.equal(h.store.get('forward2027-design-v2'),'blueprint');
   assert.equal(JSON.stringify(h.api.snapshot()),before);
  }
+ for(const theme of ['dark','light']){h.f.chooseBlueprintTheme(theme);assert.equal(h.store.get('forward2027-blueprint-theme-v1'),theme);assert.equal(JSON.stringify(h.api.snapshot()),before);}
+ h.f.chooseBlueprintTheme('system');assert.equal(h.store.get('forward2027-blueprint-theme-v1'),'light');
+ const settings=h.f.renderSettings();assert.equal((settings.match(/data-action="choose-theme"/g)||[]).length,2);assert.doesNotMatch(settings,/data-action="choose-design"/);
  assert.equal(h.store.get('forward2027-design-v1'),'editorial');
  assert.equal(h.api.snapshot().profile.theme,'dark');
  assert.equal(h.api.snapshot().profile.accent,'violet');
+});
+
+test('Habit icons preserve old metadata and do not expose emoji as control labels',()=>{
+ const h=harness(),custom='🧪';assert.equal(h.f.habitIcon({emoji:custom,category:'skills'}),'code');
+ assert.equal(h.f.habitIcon({emoji:'💪',category:'health'}),'dumbbell');
+ const options=h.f.habitIconOptions(custom);assert.ok(options.some(([value,label])=>value===custom&&label.includes('previous custom')));
+ assert.ok(options.every(([,label])=>!/\p{Extended_Pictographic}/u.test(label)));
 });

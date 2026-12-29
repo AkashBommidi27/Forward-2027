@@ -103,5 +103,7 @@ Build a dependable, private, engaging personal growth companion for 2027 and bey
 - Settings extensions must mount in the Editorial account or appearance slot; Classic retains existing rendering and insertion points.
 
 ## Blueprint visual redesign (issue #31)
-- Default Blueprint layout is scoped in `blueprint.css`; locally bundled DM Sans 400/700 and directional icon assets ship via the existing build. Preserve Classic and Streamlined; Blueprint design/theme keys are device-local, never part of cloud snapshots. Do not change the version-1 record key or synced theme/accents for this visual change.
-- Run the existing browser checks including Blueprint routes at 320/390/768/1440px and offline cache checks before production deployment. Actual Android installation and account/inference acceptance still need physical device/auth tests.
+- Default Blueprint layout is scoped in `blueprint.css`; locally bundled DM Sans 400/700 and directional icon assets ship via the existing build. Classic and Streamlined are retired from the UI. Blueprint light and Atlantic dark are the only available themes; design/theme keys are device-local, never part of cloud snapshots. Do not change the version-1 record key or synced theme/accents for this visual change.
+- Run the existing browser checks in both themes including Blueprint routes at 320/390/768/1440px and offline cache checks before production deployment. Actual Android installation and account/inference acceptance still need physical device/auth tests.
+
+- Use the app-generated SVG outline vocabulary (window.ForwardIcons) for semantic controls. Never strip emojis from user-authored text or rewrite old habit icon metadata just for presentation. Keep long inputs, tiles and cards horizontally contained without clipping actionable controls.

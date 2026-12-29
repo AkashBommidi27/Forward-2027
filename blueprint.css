@@ -156,3 +156,161 @@ body[data-design='blueprint'] .dash-reminder-icon{color:var(--blueprint-action);
  body[data-design='blueprint'] .dash-metric-top{font-size:13px}
  body[data-design='blueprint'] .blueprint-hero .dashboard-heading h1{font-size:23px}
 }
+
+/* Two coherent presentations of the same workspace. Atlantic takes its
+   navy, ocean blue and slate borders from the approved Atlantic concept. */
+body[data-design='blueprint'][data-theme='dark']{
+ --bg:#0b1830;--surface:#122443;--surface2:#19365c;--surface3:#203f6d;--border:#294364;
+ --text:#f6f9ff;--muted:#b3c7e5;--muted2:#adbed8;
+ --sidebar-surface:#08142a;--sidebar-text:#f6f9ff;--sidebar-muted:#adbed8;--sidebar-border:#263d60;
+ --blueprint-hero:#122443;--blueprint-hero-text:#f6f9ff;--blueprint-hero-muted:#b3c7e5;
+ --blueprint-hero-track:#263f60;--blueprint-hero-fill:#639fff;
+ --blueprint-action:#83b9ff;--blueprint-tile-1:#203d6b;--blueprint-tile-2:#192e50;
+ --blueprint-tile-3:#162944;--blueprint-tile-4:#193155;--blueprint-challenge:#1a3760;
+ color-scheme:dark;
+}
+body[data-design='blueprint'][data-theme='light']{color-scheme:light}
+body[data-design='blueprint'][data-theme='dark'][data-accent]{
+ --green:#83b9ff;--green-dark:#203f6d;--sidebar-accent:#d8eaff;--focus-outline:#83b9ff;--blue:#83b9ff;
+}
+body[data-design='blueprint'][data-theme='dark'][data-accent] .btn-primary,
+body[data-design='blueprint'][data-theme='dark'][data-accent] .btn-green,
+body[data-design='blueprint'][data-theme='dark'] .blueprint-hero .dashboard-heading .btn{background:#285fca;border-color:#285fca;color:#fff}
+body[data-design='blueprint'][data-theme='dark'] .task-check.checked,
+body[data-design='blueprint'][data-theme='dark'] .check-button.checked,
+body[data-design='blueprint'][data-theme='dark'] .dash-challenge-icon{background:#285fca;border-color:#285fca}
+body[data-design='blueprint'] .design-options{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px}
+.design-atlantic{background:#08142a}.design-atlantic i{background:#122443}.design-atlantic i:nth-child(2){background:#203d6b}.design-atlantic i:nth-child(3){background:#3678ed}
+body[data-design='blueprint'] .design-choice{min-width:0;text-align:left;border-radius:9px;padding:10px;gap:7px}
+body[data-design='blueprint'] .design-choice.chosen{border:2px solid var(--blueprint-action);padding:9px;background:var(--surface2)}
+body[data-design='blueprint'] .design-preview{border-radius:6px}
+body[data-design='blueprint'] .blueprint-hero{border:1px solid transparent}
+body[data-design='blueprint'][data-theme='dark'] .blueprint-hero{border-color:var(--border)}
+body[data-design='blueprint'] .dashboard-blueprint .dash-metric,
+body[data-design='blueprint'] .dashboard-challenge{border-color:var(--border)}
+body[data-design='blueprint'] .ico{width:18px;height:18px;flex:none;vertical-align:middle;line-height:1}
+body[data-design='blueprint'] .ico svg{width:100%;height:100%;display:block}
+body[data-design='blueprint'] .space-symbol .ico,
+body[data-design='blueprint'] .habit-symbol .ico,
+body[data-design='blueprint'] .quick-symbol .ico{width:20px;height:20px}
+body[data-design='blueprint'] .cloud-status-icon{display:none}
+body[data-design='blueprint'] .cloud-status-pill::after,
+body[data-design='blueprint'] .side-focus::after{content:none!important}
+body[data-design='blueprint'] .side-settings .push{margin-left:auto;width:15px;height:15px}
+body[data-design='blueprint'] .space-symbol,body[data-design='blueprint'] .habit-symbol,
+body[data-design='blueprint'] .transaction-symbol,body[data-design='blueprint'] .quick-symbol{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:7px;
+ color:var(--blueprint-action);background:var(--green-dark)
+}
+body[data-design='blueprint'] .space-symbol{color:var(--item-tone);background:color-mix(in srgb,var(--item-tone) 13%,var(--surface))}
+body[data-design='blueprint'] .space-shortcut{background:var(--surface);padding:12px;gap:9px;border-radius:9px}
+body[data-design='blueprint'] .space-shortcut.selected{box-shadow:none;background:var(--surface2)}
+body[data-design='blueprint'] .space-shortcut>span:nth-child(2){flex:1;min-width:0}
+body[data-design='blueprint'] .space-arrow{flex:none;align-self:center;line-height:1}
+body[data-design='blueprint'] .space-arrow .ico{width:15px;height:15px}
+body[data-design='blueprint'] .space-tag,body[data-design='blueprint'] .goal-category,
+body[data-design='blueprint'] .goal-top .pill,body[data-design='blueprint'] .space-link{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+body[data-design='blueprint'] .space-tag .ico,
+body[data-design='blueprint'] .goal-category .ico,body[data-design='blueprint'] .goal-top .ico{width:15px;height:15px}
+body[data-design='blueprint'] .space-step .ico{margin-top:2px}
+body[data-design='blueprint'] .dashboard-blueprint .habit-row .habit-symbol{display:none}
+body[data-design='blueprint'] .habit-card-head{display:flex;align-items:flex-start;gap:8px;min-width:0}
+body[data-design='blueprint'] .habit-card-title{flex:1;min-width:0;overflow-wrap:anywhere}
+body[data-design='blueprint'] .habit-card-title h3{margin:0 0 4px}
+body[data-design='blueprint'] .habit-card-title p{margin:0}
+body[data-design='blueprint'] .habit-days{flex-wrap:wrap;gap:6px}
+body[data-design='blueprint'] .note-card h3{font-family:var(--font-ui)}
+body[data-design='blueprint'] .note-card-head [aria-pressed='true']{color:var(--blueprint-action);background:var(--green-dark);border-color:var(--blueprint-action)}
+body[data-design='blueprint'] .note-kicker{font-size:var(--ui-caption);letter-spacing:0;text-transform:none}
+body[data-design='blueprint'] .empty,body[data-design='blueprint'] .note-empty{padding:18px 12px;min-height:0}
+body[data-design='blueprint'] .quick-mood{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:stretch}
+body[data-design='blueprint'] .mood-option{width:auto;height:auto;min-height:60px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:7px 3px;border-radius:8px;font-size:12px;line-height:1.1;color:var(--muted);overflow-wrap:anywhere}
+body[data-design='blueprint'] .mood-option .ico{width:22px;height:22px}
+body[data-design='blueprint'] .mood-option.selected{color:var(--blueprint-action);border-color:var(--blueprint-action);background:var(--green-dark)}
+body[data-design='blueprint'] .quick-grid button{min-width:0;gap:7px;min-height:60px;padding:9px;overflow-wrap:anywhere}
+body[data-design='blueprint'] .quick-grid button>strong{flex:1;min-width:0;white-space:normal}
+body[data-design='blueprint'] .quick-grid button>i{flex:none;display:inline-flex}
+body[data-design='blueprint'] .quick-grid button>i .ico{width:14px;height:14px}
+body[data-design='blueprint'] .panel-head{gap:12px;margin-bottom:14px;flex-wrap:wrap;align-items:flex-start}
+body[data-design='blueprint'] .panel-head>div{flex:1 1 120px;min-width:0}
+body[data-design='blueprint'] .panel-head>button,body[data-design='blueprint'] .panel-head>input{max-width:100%;flex-shrink:0}
+body[data-design='blueprint'] .section-grid,body[data-design='blueprint'] .content-grid-2,body[data-design='blueprint'] .content-grid-3,
+body[data-design='blueprint'] .notes-grid,body[data-design='blueprint'] .space-grid,body[data-design='blueprint'] .stats-grid{gap:12px}
+body[data-design='blueprint'] .section-grid>*,body[data-design='blueprint'] .content-grid-2>*,body[data-design='blueprint'] .content-grid-3>*,
+body[data-design='blueprint'] .notes-grid>*,body[data-design='blueprint'] .space-grid>*,body[data-design='blueprint'] .stats-grid>*,
+body[data-design='blueprint'] .page-heading>div,body[data-design='blueprint'] .task-info,body[data-design='blueprint'] .habit-row .content,
+body[data-design='blueprint'] .reminder-info,body[data-design='blueprint'] .field,body[data-design='blueprint'] .stat-wide>div{min-width:0}
+body[data-design='blueprint'] .page,body[data-design='blueprint'] .modal,body[data-design='blueprint'] .companion-panel,
+body[data-design='blueprint'] .companion-note-dialog{overflow-wrap:anywhere;word-break:normal}
+body[data-design='blueprint'] .stat-card{padding:15px;min-height:116px;border:1px solid var(--border)}
+body[data-design='blueprint'] .stat-top{gap:6px;min-width:0}
+body[data-design='blueprint'] .stat-value{font-size:clamp(24px,2.1vw,30px);margin:8px 0 4px;line-height:1.16;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body[data-design='blueprint'] .stat-foot{line-height:1.4}
+body[data-design='blueprint'] .tracking-number,body[data-design='blueprint'] .dash-metric strong{overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}
+body[data-design='blueprint'] .stat-wide,body[data-design='blueprint'] .legend-row,body[data-design='blueprint'] .settings-row,
+body[data-design='blueprint'] .goal-top,body[data-design='blueprint'] .note-card-footer,body[data-design='blueprint'] .space-card-top,
+body[data-design='blueprint'] .space-card-actions,body[data-design='blueprint'] .journal-entry .meta{flex-wrap:wrap;gap:8px}
+body[data-design='blueprint'] .legend-left,body[data-design='blueprint'] .settings-row>div{min-width:0;flex:1 1 120px}
+body[data-design='blueprint'] .settings-row{padding:13px 0}
+body[data-design='blueprint'] .task-item{gap:9px;align-items:center;padding:10px 0}
+body[data-design='blueprint'] .task-info{flex:1;overflow-wrap:anywhere}
+body[data-design='blueprint'] .task-actions{display:flex;flex:none;gap:3px}
+body[data-design='blueprint'] .transaction-row{display:flex;flex-wrap:wrap;align-items:center}
+body[data-design='blueprint'] .transaction-row .task-info{flex:1 1 130px}
+body[data-design='blueprint'] .transaction-row>strong{min-width:0;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body[data-design='blueprint'] .input,body[data-design='blueprint'] .select,body[data-design='blueprint'] .textarea{min-width:0;max-width:100%;width:100%}
+body[data-design='blueprint'] .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body[data-design='blueprint'] .form-grid .field{min-width:0}
+body[data-design='blueprint'] .icon-tiny{width:34px;height:34px;flex:none;border-radius:7px;display:inline-flex;align-items:center;justify-content:center}
+body[data-design='blueprint'] .btn,body[data-design='blueprint'] .chip,body[data-design='blueprint'] .goal-action{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+body[data-design='blueprint'] .modal{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;border-radius:12px;padding:22px}
+body[data-design='blueprint'] .companion-panel{max-width:100vw;max-height:100dvh;overflow-y:auto}
+body[data-design='blueprint'] .companion-chat-head>div,body[data-design='blueprint'] .companion-messages,body[data-design='blueprint'] .chat-bubble{min-width:0;overflow-wrap:anywhere}
+body[data-design='blueprint'] .companion-chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+body[data-design='blueprint'] .companion-chat-form .input{width:100%;min-width:0}
+body[data-design='blueprint'] .companion-chat-form .assistant-mic{padding:8px;min-width:44px}
+body[data-design='blueprint'] .learn-option{min-width:0}
+body[data-design='blueprint'] .learn-option>span:nth-child(2){flex:1;min-width:0}
+body[data-design='blueprint'] .timer-face{max-width:100%}
+body[data-design='blueprint'] .page-heading{flex-wrap:wrap;align-items:flex-start;gap:10px}
+body[data-design='blueprint'] .page-heading h1{margin:0 0 5px}
+body[data-design='blueprint'] .topbar-right #open-agent{display:inline-flex;align-items:center;gap:7px}
+@media(max-width:780px){
+ body[data-design='blueprint'] .cloud-status-icon{display:inline-flex;color:var(--blueprint-action);width:20px;height:20px}
+ body[data-design='blueprint'] .cloud-status-pill{display:flex;justify-content:center;align-items:center}
+ body[data-design='blueprint'] #cloud-status-global{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ body[data-design='blueprint'] .topbar-right #open-agent{justify-content:center;min-width:40px}
+ body[data-design='blueprint'] .topbar-right .btn-primary.btn-small{font-size:0;gap:0}
+ body[data-design='blueprint'] .task-actions .icon-tiny,body[data-design='blueprint'] .habit-card-head .icon-tiny{width:36px;height:40px}
+ body[data-design='blueprint'] .habit-row{padding:9px;gap:8px;min-height:52px}
+ body[data-design='blueprint'] .habit-symbol{width:30px;height:30px}
+ body[data-design='blueprint'] .stat-card{padding:12px;min-height:110px}
+ body[data-design='blueprint'] .stat-value{font-size:25px}
+ body[data-design='blueprint'] .panel-head{gap:8px;margin-bottom:12px}
+ body[data-design='blueprint'] .space-shortcut{padding:10px;gap:7px}
+ body[data-design='blueprint'] .space-shortcut .space-symbol{width:30px;height:30px}
+ body[data-design='blueprint'] .space-shortcut .space-arrow{display:none}
+ body[data-design='blueprint'] .modal{padding:16px}
+ body[data-design='blueprint'] .settings-row{align-items:flex-start}
+}
+@media(max-width:480px){
+ body[data-design='blueprint'] .form-grid{grid-template-columns:minmax(0,1fr)}
+ body[data-design='blueprint'] .form-grid .span-2{grid-column:auto}
+ body[data-design='blueprint'] .page-heading{gap:10px;margin-bottom:14px}
+ body[data-design='blueprint'] .page-heading>div{width:100%}
+ body[data-design='blueprint'] .page-heading .btn{align-self:flex-start;min-height:44px}
+ body[data-design='blueprint'] .transaction-row .task-info{flex-basis:calc(100% - 48px)}
+ body[data-design='blueprint'] .transaction-row>strong{margin-left:43px;margin-right:auto}
+ body[data-design='blueprint'] .panel-head>input[type='date']{max-width:100%!important}
+ body[data-design='blueprint'] .quick-grid button{gap:5px;padding:8px}
+ body[data-design='blueprint'] .quick-grid button .quick-symbol{width:28px;height:28px}
+ body[data-design='blueprint'] .quick-grid button>i{display:none}
+ body[data-design='blueprint'] .mood-option{font-size:11px}
+}
+@media(max-width:365px){
+ body[data-design='blueprint'] .habit-card-head{flex-wrap:wrap}
+ body[data-design='blueprint'] .habit-card-title{flex:1 1 calc(100% - 48px)}
+ body[data-design='blueprint'] .quick-mood{gap:4px}
+ body[data-design='blueprint'] .mood-option{font-size:10px}
+ body[data-design='blueprint'] .task-actions{gap:0}
+}

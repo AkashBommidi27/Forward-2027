@@ -23,18 +23,12 @@ try{
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'/?design=streamlined');
-  await page.locator('main[data-ed-page="overview"]').waitFor();
+  await page.locator('.dashboard-blueprint').waitFor();
+  assert.equal(await page.locator('body').getAttribute('data-design'),'blueprint','legacy design link resolves to Blueprint');
   assert.equal(await page.locator('#nav-main button').count(),8);
-  assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
   assert.equal(await page.locator('.dashboard-column').count(),2);
-  if(width===1440){const gap=await page.evaluate(()=>document.querySelector('.ed-today-habits').getBoundingClientRect().top-document.querySelector('.ed-today-tasks').getBoundingClientRect().bottom);assert.ok(gap>=0&&gap<=20,'desktop dashboard should not leave empty rows');}
   assert.equal(await page.locator('.hero').count(),0);
-  for(const name of routes){
-   if(name!=='overview'){await page.evaluate(n=>location.hash=n,name);await page.locator('main[data-ed-page="'+name+'"]').waitFor()}
-   const dimensions=await page.evaluate(()=>({viewport:innerWidth,doc:document.documentElement.scrollWidth,main:document.querySelector('main').scrollWidth,mainWidth:document.querySelector('main').clientWidth}));
-   assert.ok(dimensions.doc<=dimensions.viewport+2,name+' page overflow at '+width+' '+JSON.stringify(dimensions));
-   assert.ok(dimensions.main<=dimensions.mainWidth+2,name+' main overflow at '+width+' '+JSON.stringify(dimensions));
-  }
+  if(width===1440){const gap=await page.evaluate(()=>document.querySelector('.ed-today-habits').getBoundingClientRect().top-document.querySelector('.ed-today-tasks').getBoundingClientRect().bottom);assert.ok(gap>=0&&gap<=20,'desktop dashboard should not leave empty rows');}
   if(width<800){
    await page.evaluate(()=>location.hash='learn');await page.locator('.learn-option').first().waitFor();
    assert.ok(await page.locator('.learn-option').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16),'readable daily question options');
@@ -44,10 +38,10 @@ try{
   }
   if(width===390){
    await page.evaluate(()=>{const now=new Date(),due=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');for(let i=0;i<13;i++)window.ForwardAPI.transact('task.create',{title:'Synthetic task '+i,due,priority:'normal'})});
-   await page.evaluate(()=>location.hash='overview');await page.locator('main[data-ed-page="overview"]').waitFor();
+   await page.evaluate(()=>location.hash='overview');await page.locator('.dashboard-blueprint').waitFor();
    assert.equal(await page.locator('.ed-today-tasks .task-item').count(),4);
    const snap=await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot()));
-   await page.goto(origin+'/?design=classic');await page.locator('.dashboard-classic').waitFor();
+   await page.goto(origin+'/?design=classic');await page.locator('.dashboard-blueprint').waitFor();
    assert.equal(await page.locator('#nav-main button').count(),8);
    assert.equal(await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot())),snap);
    assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
@@ -65,7 +59,7 @@ try{
    await page.getByRole('button',{name:'New goal',exact:true}).click();await page.fill('#f_title','Synthetic goal');await page.fill('#f_target','1');await page.fill('#f_current','0');await page.locator('#entity-form button[type=submit]').click();
    const created=page.locator('.managed-goal').filter({has:page.getByRole('heading',{name:'Synthetic goal',exact:true})});await created.locator('[data-action="increment-goal"]').click();await page.locator('[data-status="completed"]').click();await created.waitFor();
    page.once('dialog',dialog=>dialog.accept());await created.locator('[data-action="delete"]').click();assert.equal(await created.count(),0);
-   await page.goto(origin+'/?design=editorial#space');await page.locator('main[data-ed-page="space"]').waitFor();
+   await page.goto(origin+'/?design=editorial#space');await page.locator('.space-shortcuts').waitFor();
    await page.getByRole('button',{name:'Files',exact:true}).click();await page.locator('#record-start').waitFor();
    assert.ok(await page.locator('#save-media').isDisabled());
    await page.locator('#file-upload').setInputFiles({name:'sample.txt',mimeType:'text/plain',buffer:Buffer.from('fake file')});
@@ -73,18 +67,6 @@ try{
    await page.locator('#record-start').click();await page.locator('#record-stop').waitFor();
    await page.waitForTimeout(1300);await page.locator('#record-stop').click();await page.locator('#media-staged audio').waitFor();
    await page.locator('#open-agent').click();await page.locator('#assistant-mic').waitFor();await page.locator('#assistant-speak').waitFor();
-  }
-  await page.goto(origin+'/?design=classic#overview');await page.locator('.dashboard-classic').waitFor();
-  for(const route of ['overview','goals','learn']){
-   if(route!=='overview'){await page.evaluate(n=>location.hash=n,route);await page.locator(route==='goals'?'.goal-list':'.learn-question').waitFor()}
-   const dims=await page.evaluate(()=>({w:innerWidth,doc:document.documentElement.scrollWidth,main:document.querySelector('main').scrollWidth,mw:document.querySelector('main').clientWidth}));
-   assert.ok(dims.doc<=dims.w+2&&dims.main<=dims.mw+2,'Classic '+route+' overflow at '+width+' '+JSON.stringify(dims));
-  }
-  if(width===390){
-   await page.evaluate(()=>{const d=window.ForwardAPI.snapshot();d.profile.theme='light';localStorage.setItem('forward2027-data-v1',JSON.stringify(d))});
-   await page.goto(origin+'/?design=streamlined#overview');await page.locator('.dashboard-compact').waitFor();assert.equal(await page.locator('body').getAttribute('data-theme'),'light');
-   const dims=await page.evaluate(()=>({w:innerWidth,doc:document.documentElement.scrollWidth}));assert.ok(dims.doc<=dims.w+2,'light dashboard overflow');
-   await page.evaluate(()=>location.hash='goals');await page.locator('.goal-list').waitFor();assert.ok(await page.locator('.managed-goal h2').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=18));
   }
   // Persist the synthetic guest workspace first; a fresh unsaved starter plan has a new createdAt on each load.
   const originalSnapshot=await page.evaluate(()=>{const snapshot=JSON.stringify(window.ForwardAPI.snapshot());localStorage.setItem('forward2027-data-v1',snapshot);return snapshot});
@@ -107,24 +89,40 @@ try{
    assert.ok(controls.every(r=>r.left>=0&&r.right<=width+1),'all visible header actions fit');
   }
   const labelMap={overview:'Home',planner:'Planner',space:'My Space',notes:'Notes',files:'Files',learn:'Daily Challenge',goals:'My Goals',roadmap:'2027 Roadmap',habits:'Daily Habits',journal:'Journal',wellness:'Wellness',money:'Money',insights:'Insights',reminders:'Reminders',focus:'Focus Mode',settings:'Settings'};
-  for(const route of routes){
-   if(route!=='overview'){await page.evaluate(n=>location.hash=n,route);await page.waitForFunction(name=>document.querySelector('#breadcrumb').textContent===name,labelMap[route])}
-   const dimensions=await page.evaluate(()=>({viewport:innerWidth,doc:document.documentElement.scrollWidth,main:document.querySelector('main').scrollWidth,mainWidth:document.querySelector('main').clientWidth}));
-   assert.ok(dimensions.doc<=dimensions.viewport+2&&dimensions.main<=dimensions.mainWidth+2,'Blueprint '+route+' overflow at '+width+' '+JSON.stringify(dimensions));
+  async function navigate(route){
+   await page.evaluate(n=>location.hash=n,route);
+   await page.waitForFunction(name=>document.querySelector('#breadcrumb').textContent===name,labelMap[route]);
   }
-  if(width===390){
-   // Use real controls, not a fixture injected into production.
-   await page.locator('[data-action="choose-design"][data-design="classic"]').click();
-   assert.equal(await page.locator('body').getAttribute('data-design'),'classic');
-   await page.locator('[data-action="choose-design"][data-design="blueprint"]').click();
-   assert.equal(await page.locator('body').getAttribute('data-design'),'blueprint');
+  async function assertNoOverflow(label){
+   const dimensions=await page.evaluate(()=>({viewport:innerWidth,doc:document.documentElement.scrollWidth,main:document.querySelector('main').scrollWidth,mainWidth:document.querySelector('main').clientWidth}));
+   assert.ok(dimensions.doc<=dimensions.viewport+2&&dimensions.main<=dimensions.mainWidth+2,label+' overflow at '+width+' '+JSON.stringify(dimensions));
+   const overflowing=await page.evaluate(()=>[...document.querySelectorAll('main .panel,main .stat-card,main .habit-card,main .space-card,main .note-card,.modal,.companion-panel')].filter(el=>el.getBoundingClientRect().width&&el.scrollWidth>el.clientWidth+3).map(el=>({class:el.className,client:el.clientWidth,scroll:el.scrollWidth})));
+   assert.deepEqual(overflowing,[],label+' internal overflow at '+width);
+  }
+  await navigate('settings');
+  assert.equal(await page.locator('[data-action="choose-theme"]').count(),2);
+  for(const theme of ['light','dark']){
+   await navigate('settings');await page.locator('[data-action="choose-theme"][data-theme="'+theme+'"]').click();
+   assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
    assert.equal(await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot())),originalSnapshot);
-   await page.selectOption('#settings-form [name=theme]','dark');
-   await page.locator('#settings-form button[type=submit]').click();
-   assert.equal(await page.locator('body').getAttribute('data-theme'),'dark');
-   await page.reload();await page.locator('.design-selector').waitFor();
-   assert.equal(await page.locator('body').getAttribute('data-theme'),'dark');
-   await page.selectOption('#settings-form [name=theme]','light');await page.locator('#settings-form button[type=submit]').click();
+   for(const route of routes){await navigate(route);await assertNoOverflow(theme+' '+route);}
+   await page.locator('[data-action="quick-add"]').click();await page.locator('.quick-grid').waitFor();
+   assert.ok(await page.locator('.quick-grid .quick-option .ico svg').count()>=10);
+   await assertNoOverflow(theme+' quick add');
+   await page.locator('.quick-grid [data-kind="habit"]').click();
+   await page.locator('#f_emoji').waitFor();
+   assert.equal(await page.locator('#f_emoji').evaluate(el=>el.tagName),'SELECT');
+   assert.ok(await page.locator('#f_emoji').evaluate(el=>[...el.options].every(o=>!/\p{Extended_Pictographic}/u.test(o.textContent))));
+   await assertNoOverflow(theme+' habit editor');await page.locator('[data-action="close-modal"]').first().click();
+   await page.locator('#open-agent').click();await page.locator('#assistant-mic').waitFor();
+   assert.equal(await page.locator('#assistant-mic svg').count(),1);
+   await assertNoOverflow(theme+' assistant');await page.locator('[data-companion="close-chat"]').click();
+   console.log(theme+' all '+routes.length+' routes and dialogs passed at '+width+'px');
+  }
+  await navigate('settings');await page.reload();await page.locator('.design-selector').waitFor();
+  assert.equal(await page.locator('body').getAttribute('data-theme'),'dark','dark preference survives reload');
+  await page.locator('[data-action="choose-theme"][data-theme="light"]').click();
+  if(width===390){
    await page.evaluate(()=>location.hash='overview');await page.locator('.dashboard-blueprint').waitFor();
    await page.getByRole('button',{name:'New task',exact:true}).click();await page.fill('#f_title','Blueprint mobile test task');
    await page.locator('#entity-form button[type=submit]').click();
@@ -138,14 +136,37 @@ try{
   }
   console.log('Blueprint all '+routes.length+' routes passed at '+width+'px');
   assert.deepEqual(errors,[],'no script failures at '+width);
-  await context.close();console.log('Streamlined routes and Classic Home/Goals/Challenge passed at '+width+'px');
+  await context.close();console.log('Both Blueprint themes passed at '+width+'px');
  }
+ // Long user content: preserve content literally, even emoji in user text, and avoid clipping.
+ for(const width of [320,390,1440]){
+  const ctx=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'});await ctx.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+  const p=await ctx.newPage();await p.goto(origin+'/#overview');await p.locator('.dashboard-blueprint').waitFor();
+  await p.evaluate(()=>{
+   const d=window.ForwardAPI.snapshot(),long='LongUnbrokenReference'.repeat(6),day=new Date().toISOString().slice(0,10);
+   d.profile.name=long.slice(0,80);d.goals[0].title=long;d.goals[0].unit=long;d.habits[0].title=long;d.habits[0].emoji='🧪';
+   d.tasks.push({id:'stress-task',title:long+' 🌟',notes:long,due:day,priority:'high',done:false});
+   d.workspaceItems.push({id:'stress-project',kind:'project',title:long,category:long,details:long,status:'In progress',steps:[{id:'step',text:long,done:false}],updatedAt:new Date().toISOString()});
+   d.notes.push({id:'stress-note',title:long,body:long,tags:[],pinned:true,updatedAt:new Date().toISOString(),createdAt:new Date().toISOString()});
+   d.transactions.push({id:'stress-money',date:day,type:'expense',category:long,amount:999999999999,note:long});
+   localStorage.setItem('forward2027-data-v1',JSON.stringify(d));localStorage.setItem('forward2027-design-v2','classic');localStorage.setItem('forward2027-blueprint-theme-v1','dark');
+  });await p.reload();await p.locator('.dashboard-blueprint').waitFor();
+  assert.equal(await p.locator('body').getAttribute('data-theme'),'dark');
+  assert.ok(await p.evaluate(()=>window.ForwardAPI.snapshot().tasks.some(t=>t.title.includes('🌟'))));
+  for(const [route,selector] of [['overview','.dashboard-blueprint'],['goals','.goal-list'],['habits','.habit-card'],['planner','.month-cal'],['space','.space-card'],['notes','.note-card'],['money','.transaction-row']]){
+   await p.evaluate(n=>location.hash=n,route);await p.locator(selector).first().waitFor();
+   const dims=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,viewport:innerWidth,main:document.querySelector('main').scrollWidth,mw:document.querySelector('main').clientWidth}));
+   assert.ok(dims.doc<=dims.viewport+2&&dims.main<=dims.mw+2,'long content '+route+' at '+width+' '+JSON.stringify(dims));
+  }
+  await ctx.close();
+ }
+ console.log('Long titles, money, notes, project steps and custom user emoji passed at 320/390/1440px');
  const offline=await browser.newContext({viewport:{width:390,height:844}});await offline.route('https://cdn.jsdelivr.net/**',r=>r.abort());
  const page=await offline.newPage();await page.goto(origin+'/');
  await page.locator('.dashboard-blueprint').waitFor();
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:15000});
  await offline.setOffline(true);await page.reload();await page.locator('.dashboard-blueprint').waitFor();
- assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v13');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
+ assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v14');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
  assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
  await page.evaluate(()=>location.hash='learn');await page.locator('.learn-option').first().waitFor();assert.equal(await page.locator('.learn-option').count(),4);
  await offline.close();console.log('Offline cached Blueprint shell, fonts, icon and challenge passed');
