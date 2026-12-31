@@ -187,7 +187,7 @@ try{
   });await p.reload();await p.locator('.dashboard-blueprint').waitFor();
   assert.equal(await p.locator('body').getAttribute('data-theme'),'dark');
   assert.ok(await p.evaluate(()=>window.ForwardAPI.snapshot().tasks.some(t=>t.title.includes('🌟'))));
-  for(const [route,selector] of [['overview','.dashboard-blueprint'],['goals','.goal-list'],['habits','.habit-card'],['planner','.month-cal'],['space','.space-card'],['notes','.note-card'],['money','.transaction-row']]){
+  for(const [route,selector] of [['overview','.dashboard-blueprint'],['goals','.goal-list'],['habits','.habit-card'],['planner','.month-cal'],['projects','.project-card'],['notes','.note-card'],['money','.transaction-row']]){
    await p.evaluate(n=>location.hash=n,route);await p.locator(selector).first().waitFor();
    const dims=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,viewport:innerWidth,main:document.querySelector('main').scrollWidth,mw:document.querySelector('main').clientWidth}));
    assert.ok(dims.doc<=dims.viewport+2&&dims.main<=dims.mw+2,'long content '+route+' at '+width+' '+JSON.stringify(dims));
