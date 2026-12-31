@@ -465,12 +465,12 @@ body[data-design='blueprint'] .upsc-source-link{margin-top:8px}
  body[data-design='blueprint'] .goal-list .managed-goal{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 0}
  body[data-design='blueprint'] .managed-goal-main,body[data-design='blueprint'] .managed-goal-progress{width:100%;min-width:0}
  body[data-design='blueprint'] .managed-goal-tags{display:flex;flex-wrap:wrap;gap:6px}
- body[data-design='blueprint'] .goal-list .managed-goal h2{font-size:17px;line-height:1.35;margin:7px 0 8px;overflow-wrap:break-word;word-break:normal}
+ body[data-design='blueprint'] .goal-list .managed-goal h2{font-size:18px;line-height:1.35;margin:7px 0 8px;overflow-wrap:break-word;word-break:normal}
  body[data-design='blueprint'] .managed-goal-details{display:flex;flex-wrap:wrap;gap:4px 12px}
  body[data-design='blueprint'] .managed-goal-actions{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px;overflow:visible;overscroll-behavior:auto}
  body[data-design='blueprint'] .managed-goal-actions .goal-action{flex:0 0 auto;min-height:34px;white-space:nowrap;padding:6px 8px}
  body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-focus'],body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-archive'],body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-restore'],body[data-design='blueprint'] .managed-goal-actions .goal-action.goal-delete{width:34px;min-width:34px;height:34px;padding:6px;margin:0;font-size:0}
- body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='modal']{min-width:56px;width:auto;padding:6px 10px;font-size:13px}
+ body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='modal']{min-width:56px;width:auto;padding:6px 10px;font-size:14px}
  body[data-design='blueprint'] .managed-goal-actions .btn-primary{min-height:34px;padding:6px 9px;font-size:12px}
  body[data-design='blueprint'] .project-grid{grid-template-columns:minmax(0,1fr)}
  body[data-design='blueprint'] .project-card{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:14px 0}
