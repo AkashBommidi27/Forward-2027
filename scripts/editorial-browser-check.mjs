@@ -122,7 +122,7 @@ try{
    const controls=await page.locator('.topbar-right button').evaluateAll(nodes=>nodes.filter(n=>n.getBoundingClientRect().width).map(n=>({left:n.getBoundingClientRect().left,right:n.getBoundingClientRect().right})));
    assert.ok(controls.every(r=>r.left>=0&&r.right<=width+1),'all visible header actions fit');
   }
-  const labelMap={overview:'Home',planner:'Planner',space:'My Space',notes:'Notes',files:'Files',learn:'Daily Challenge',goals:'My Goals',roadmap:'2027 Roadmap',habits:'Daily Habits',journal:'Journal',wellness:'Wellness',money:'Money',insights:'Insights',reminders:'Reminders',focus:'Focus Mode',settings:'Settings'};
+  const labelMap={overview:'Home',planner:'Planner',space:'My Space',projects:'Projects',upsc:'UPSC',notes:'Notes',files:'Files',learn:'Daily Challenge',goals:'My Goals',roadmap:'2027 Roadmap',habits:'Daily Habits',journal:'Journal',wellness:'Wellness',money:'Money',insights:'Insights',reminders:'Reminders',focus:'Focus Mode',settings:'Settings'};
   async function navigate(route){
    await page.evaluate(n=>location.hash=n,route);
    await page.waitForFunction(name=>document.querySelector('#breadcrumb').textContent===name,labelMap[route]);
