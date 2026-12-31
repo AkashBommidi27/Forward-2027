@@ -1,3 +1,11 @@
+## 2026-12-31 — Projects and UPSC workspaces
+
+- Added a dedicated Projects tab with status filters, search, project type, tech stack, repository/demo links, milestones, target dates and next actions. Existing project records remain intact and move out of the My Space list to avoid duplicate views.
+- Added a dedicated UPSC CSE 2027 workspace with a broad editable syllabus starter (including Mathematics optional), study-time logging and weekly targets, current-affairs notes, PYQ/mock score tracking, answer-writing logs and spaced revision.
+- Added CRUD flows and backup-compatible local data normalization for UPSC records; all new data follows the existing app storage/sync snapshot.
+- Reworked mobile goal rows so title/progress occupy the full width, action controls wrap instead of squeezing content, and task checkboxes are visually compact.
+- Added responsive layouts for Projects and UPSC and bumped the PWA cache to v16.
+
 # Changelog
 
 ## [Unreleased] — Blueprint polish and Atlantic dark
