@@ -70,7 +70,7 @@ try{
    assert.ok(await page.locator('#local-media').isEnabled());
    await page.locator('#record-start').click();await page.locator('#record-stop').waitFor();
    await page.waitForTimeout(1300);await page.locator('#record-stop').click();await page.locator('#media-staged audio').waitFor();
-   await page.locator('#open-agent').click();await page.locator('#assistant-mic').waitFor();await page.locator('#assistant-speak').waitFor();
+   await page.locator('#open-agent').click();await page.locator('#assistant-mic').waitFor();await page.locator('#assistant-speak').waitFor();await page.locator('[data-companion="close-chat"]').click();
     await page.evaluate(()=>location.hash='projects');await page.locator('.project-grid').waitFor();
     await page.getByRole('button',{name:'New project',exact:true}).click();
     await page.fill('#f_title','Synthetic AI project');await page.fill('#f_techStack','Python, FastAPI');await page.fill('#f_steps','Build MVP\nShip demo');
