@@ -14,7 +14,7 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const origin='http://127.0.0.1:'+server.address().port;
 const executablePath=process.env.CHROMIUM_EXECUTABLE||(existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined);
 let browser;
-const routes=['overview','planner','space','notes','files','learn','goals','roadmap','habits','journal','wellness','money','insights','reminders','focus','settings'];
+const routes=['overview','planner','space','projects','upsc','notes','files','learn','goals','roadmap','habits','journal','wellness','money','insights','reminders','focus','settings'];
 try{
  browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  for(const width of [320,390,768,1440]){
@@ -36,6 +36,9 @@ try{
    assert.ok(await page.locator('.managed-goal h2').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=18),'readable goal titles');
    assert.ok(await page.locator('.managed-goal .goal-action[data-action="modal"]').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=14&&el.textContent.includes('Edit')&&!!el.getAttribute('aria-label')),'readable Edit goal action');
    assert.ok(await page.locator('.managed-goal .goal-action[data-action="goal-focus"]').first().evaluate(el=>!!el.getAttribute('aria-label')),'accessible goal pin action');
+    assert.ok(await page.locator('.managed-goal-actions').first().evaluate(el=>getComputedStyle(el).flexWrap==='wrap'&&el.scrollWidth<=el.clientWidth+2),'goal actions wrap without horizontal squeezing');
+    await page.evaluate(()=>location.hash='roadmap');await page.locator('.road-month .task-check').first().waitFor();
+    assert.ok(await page.locator('.road-month .task-check').first().evaluate(el=>parseFloat(getComputedStyle(el).width)<=32),'mobile milestone checkbox stays compact');
   }
   if(width===390){
    await page.evaluate(()=>{const now=new Date(),due=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');for(let i=0;i<13;i++)window.ForwardAPI.transact('task.create',{title:'Synthetic task '+i,due,priority:'normal'})});
@@ -67,7 +70,37 @@ try{
    assert.ok(await page.locator('#local-media').isEnabled());
    await page.locator('#record-start').click();await page.locator('#record-stop').waitFor();
    await page.waitForTimeout(1300);await page.locator('#record-stop').click();await page.locator('#media-staged audio').waitFor();
-   await page.locator('#open-agent').click();await page.locator('#assistant-mic').waitFor();await page.locator('#assistant-speak').waitFor();
+   await page.locator('#open-agent').click();await page.locator('#assistant-mic').waitFor();await page.locator('#assistant-speak').waitFor();await page.locator('[data-companion="close-chat"]').click();
+    await page.evaluate(()=>location.hash='projects');await page.locator('.project-grid').waitFor();
+    await page.getByRole('button',{name:'New project',exact:true}).click();
+    await page.fill('#f_title','Synthetic AI project');await page.fill('#f_techStack','Python, FastAPI');await page.fill('#f_steps','Build MVP\nShip demo');
+    await page.locator('#entity-form button[type=submit]').click();
+    const project=page.locator('[data-project-id]').filter({hasText:'Synthetic AI project'});await project.waitFor();
+    await project.locator('[data-action="space-step"]').first().click();
+    await project.locator('[data-action="modal"]').first().click();await page.fill('#f_title','Updated synthetic project');await page.locator('#entity-form button[type=submit]').click();
+    assert.ok(await page.locator('.project-card').filter({hasText:'Updated synthetic project'}).count()===1,'project create, milestone and edit flow');
+    await page.evaluate(()=>location.hash='upsc');await page.locator('.upsc-tabs').waitFor();
+    await page.locator('.upsc-tabs [data-action="upsc-section"][data-section="syllabus"]').click();
+    const syllabus=page.locator('.upsc-syllabus-item').first();await syllabus.waitFor();await syllabus.locator('[data-action="upsc-toggle-syllabus"]').click();
+    assert.ok(await page.locator('.upsc-syllabus-item.complete').count()>=1,'UPSC syllabus completion toggle');
+    await syllabus.locator('[data-action="upsc-add-revision"]').click();await page.locator('.upsc-revision-row').first().waitFor();
+    await page.locator('[data-action="upsc-section"][data-section="study"]').click();
+    await page.locator('[data-action="modal"][data-kind="upsc-study"]').first().click();await page.fill('#f_topic','Constitutional framework');await page.fill('#f_minutes','90');await page.locator('#entity-form button[type=submit]').click();
+    assert.ok(await page.locator('.upsc-record').filter({hasText:'Constitutional framework'}).count()===1,'UPSC study session logging');
+    await page.locator('[data-action="upsc-section"][data-section="current"]').click();await page.locator('[data-action="modal"][data-kind="upsc-current"]').first().click();
+    await page.fill('#f_title','Synthetic current affairs issue');await page.fill('#f_summary','Policy impact and constitutional context.');await page.fill('#f_source','https://upsc.gov.in');await page.locator('#entity-form button[type=submit]').click();
+    assert.ok(await page.locator('.upsc-record').filter({hasText:'Synthetic current affairs issue'}).count()===1,'UPSC current affairs entry');
+    await page.locator('[data-action="upsc-section"][data-section="tests"]').click();await page.locator('[data-action="modal"][data-kind="upsc-assessment"]').first().click();
+    await page.fill('#f_title','Synthetic GS mock');await page.fill('#f_score','78');await page.fill('#f_maxScore','100');await page.locator('#entity-form button[type=submit]').click();
+    assert.ok(await page.locator('.upsc-record').filter({hasText:'Synthetic GS mock'}).count()===1,'UPSC mock score logging');
+    await page.locator('[data-action="upsc-section"][data-section="answers"]').click();await page.locator('[data-action="modal"][data-kind="upsc-answer"]').first().click();
+    await page.fill('#f_question','Explain the basic structure doctrine.');await page.fill('#f_wordCount','220');await page.fill('#f_selfScore','7');await page.locator('#entity-form button[type=submit]').click();
+    assert.ok(await page.locator('.upsc-record').filter({hasText:'basic structure doctrine'}).count()===1,'UPSC answer-writing log');
+    await page.locator('[data-action="upsc-section"][data-section="revision"]').click();await page.locator('[data-action="modal"][data-kind="upsc-revision"]').first().click();
+    await page.fill('#f_topic','Federalism revision');await page.locator('#entity-form button[type=submit]').click();
+    assert.ok(await page.locator('.upsc-record').filter({hasText:'Federalism revision'}).count()===1,'UPSC revision topic');
+    const expandedSnapshot=await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot()));await page.reload();
+    assert.equal(await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot())),expandedSnapshot,'Projects and UPSC data survive reload');
   }
   // Persist the synthetic guest workspace first; a fresh unsaved starter plan has a new createdAt on each load.
   const originalSnapshot=await page.evaluate(()=>{const snapshot=JSON.stringify(window.ForwardAPI.snapshot());localStorage.setItem('forward2027-data-v1',snapshot);return snapshot});
@@ -89,7 +122,7 @@ try{
    const controls=await page.locator('.topbar-right button').evaluateAll(nodes=>nodes.filter(n=>n.getBoundingClientRect().width).map(n=>({left:n.getBoundingClientRect().left,right:n.getBoundingClientRect().right})));
    assert.ok(controls.every(r=>r.left>=0&&r.right<=width+1),'all visible header actions fit');
   }
-  const labelMap={overview:'Home',planner:'Planner',space:'My Space',notes:'Notes',files:'Files',learn:'Daily Challenge',goals:'My Goals',roadmap:'2027 Roadmap',habits:'Daily Habits',journal:'Journal',wellness:'Wellness',money:'Money',insights:'Insights',reminders:'Reminders',focus:'Focus Mode',settings:'Settings'};
+  const labelMap={overview:'Home',planner:'Planner',space:'My Space',projects:'Projects',upsc:'UPSC',notes:'Notes',files:'Files',learn:'Daily Challenge',goals:'My Goals',roadmap:'2027 Roadmap',habits:'Daily Habits',journal:'Journal',wellness:'Wellness',money:'Money',insights:'Insights',reminders:'Reminders',focus:'Focus Mode',settings:'Settings'};
   async function navigate(route){
    await page.evaluate(n=>location.hash=n,route);
    await page.waitForFunction(name=>document.querySelector('#breadcrumb').textContent===name,labelMap[route]);
@@ -154,7 +187,7 @@ try{
   });await p.reload();await p.locator('.dashboard-blueprint').waitFor();
   assert.equal(await p.locator('body').getAttribute('data-theme'),'dark');
   assert.ok(await p.evaluate(()=>window.ForwardAPI.snapshot().tasks.some(t=>t.title.includes('🌟'))));
-  for(const [route,selector] of [['overview','.dashboard-blueprint'],['goals','.goal-list'],['habits','.habit-card'],['planner','.month-cal'],['space','.space-card'],['notes','.note-card'],['money','.transaction-row']]){
+  for(const [route,selector] of [['overview','.dashboard-blueprint'],['goals','.goal-list'],['habits','.habit-card'],['planner','.month-cal'],['projects','.project-card'],['notes','.note-card'],['money','.transaction-row']]){
    await p.evaluate(n=>location.hash=n,route);await p.locator(selector).first().waitFor();
    const dims=await p.evaluate(()=>({doc:document.documentElement.scrollWidth,viewport:innerWidth,main:document.querySelector('main').scrollWidth,mw:document.querySelector('main').clientWidth}));
    assert.ok(dims.doc<=dims.viewport+2&&dims.main<=dims.mw+2,'long content '+route+' at '+width+' '+JSON.stringify(dims));
@@ -167,7 +200,7 @@ try{
  await page.locator('.dashboard-blueprint').waitFor();
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:15000});
  await offline.setOffline(true);await page.reload();await page.locator('.dashboard-blueprint').waitFor();
- assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v15');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
+ assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v16');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
  assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
  await page.evaluate(()=>location.hash='learn');await page.locator('.learn-option').first().waitFor();assert.equal(await page.locator('.learn-option').count(),4);
  await offline.close();console.log('Offline cached Blueprint shell, fonts, icon and challenge passed');

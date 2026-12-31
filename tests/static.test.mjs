@@ -88,7 +88,7 @@ test('Quiet Momentum visual layer ships in PWA and Vercel and supports both them
  assert.match(css,/body\[data-theme='light'\]/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/--sidebar-accent/);
- assert.match(sw,/forward-2027-v15/);
+ assert.match(sw,/forward-2027-v16/);
  assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
 });
 
@@ -108,6 +108,24 @@ test('Blueprint ships locally hosted DM Sans and the directional icon offline', 
  assert.match(read('app.js'),/let visualDesign='blueprint',blueprintTheme='light'/);
 });
 
+
+test('Projects and UPSC workspaces are first-class, persistent routes', () => {
+ const app=read('app.js'), html=read('index.html'), sw=read('sw.js');
+ assert.match(app,/projects:renderProjects/);
+ assert.match(app,/upsc:renderUpsc/);
+ assert.match(app,/function createUpscData\(/);
+ assert.match(app,/merged\.upsc=normalizeUpsc\(d\.upsc\)/);
+ assert.match(app,/UPSC_COLLECTIONS/);
+ assert.match(html,/id="nav-builder"/);
+ assert.match(html,/BUILD & PREPARE/);
+ assert.match(sw,/forward-2027-v16/);
+});
+test('Mobile goal actions wrap and task checkboxes stay compact', () => {
+ const css=read('blueprint.css');
+ assert.match(css,/managed-goal-actions\{display:flex;flex-wrap:wrap/);
+ assert.match(css,/\.task-check\{min-width:30px;min-height:30px;width:30px;height:30px\}/);
+ assert.match(css,/managed-goal-progress\{width:100%;min-width:0\}/);
+});
 
 test('Blueprint responsive polish removes duplicate actions and exposes goal editing', () => {
  const css=read('blueprint.css'), app=read('app.js');

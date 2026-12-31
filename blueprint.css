@@ -143,7 +143,7 @@ body[data-design='blueprint'] .dash-reminder-icon{color:var(--blueprint-action);
  body[data-design='blueprint'] .dashboard-blueprint .dash-panel,body[data-design='blueprint'] .panel{padding:14px}
  body[data-design='blueprint'] .dashboard-blueprint .task-item{gap:7px}
  body[data-design='blueprint'] .dashboard-blueprint .habit-row{min-height:44px;padding:4px 0}
- body[data-design='blueprint'] .task-check,body[data-design='blueprint'] .check-button{min-width:40px;min-height:40px;width:40px;height:40px}
+ body[data-design='blueprint'] .task-check{min-width:30px;min-height:30px;width:30px;height:30px}body[data-design='blueprint'] .check-button{min-width:40px;min-height:40px;width:40px;height:40px}
  body[data-design='blueprint'] .mobile-nav{background:var(--surface);box-shadow:none;gap:3px;padding:5px 8px calc(5px + env(safe-area-inset-bottom))}
  body[data-design='blueprint'] .mobile-nav button{font-size:12px;font-weight:400;min-height:54px}
  body[data-design='blueprint'] .mobile-nav button.active{font-weight:700;background:none;color:var(--blueprint-action)}
@@ -387,3 +387,108 @@ body[data-design='blueprint'] .space-empty .btn,
 body[data-design='blueprint'] .note-empty .btn{display:none!important}
 /* Author button styles must never override the HTML hidden state. */
 body[data-design='blueprint'] [hidden]{display:none!important}
+
+
+/* Dedicated Projects and UPSC workspaces */
+body[data-design='blueprint'] .project-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0}
+body[data-design='blueprint'] .project-toolbar>.input{flex:1 1 240px;min-width:180px;max-width:380px}
+body[data-design='blueprint'] .project-filters{display:flex;gap:6px;flex-wrap:wrap}
+body[data-design='blueprint'] .project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+body[data-design='blueprint'] .project-card{min-width:0;padding:17px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}body[data-design='blueprint'] .project-card *{min-width:0;max-width:100%;overflow-wrap:anywhere}
+body[data-design='blueprint'] .project-card-top,body[data-design='blueprint'] .project-meta,body[data-design='blueprint'] .project-check-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+body[data-design='blueprint'] .project-kind{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;font-weight:700}
+body[data-design='blueprint'] .project-card h3{font-size:17px;line-height:1.3;margin:12px 0 6px;overflow-wrap:break-word;word-break:normal}
+body[data-design='blueprint'] .project-brief{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 10px;overflow-wrap:break-word;word-break:normal}
+body[data-design='blueprint'] .project-meta{justify-content:flex-start;color:var(--muted2);font-size:11px;margin:8px 0}body[data-design='blueprint'] .project-meta>span{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}body[data-design='blueprint'] .project-step-list .project-step-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+body[data-design='blueprint'] .project-stack{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+body[data-design='blueprint'] .project-stack span{font-size:10px;padding:4px 7px;border-radius:6px;background:var(--surface2);color:var(--muted)}
+body[data-design='blueprint'] .project-checklist{margin:12px 0;padding:11px;background:var(--surface2);border-radius:8px}
+body[data-design='blueprint'] .project-check-head{font-size:11px;margin-bottom:7px}
+body[data-design='blueprint'] .project-step-list{display:grid;gap:4px;margin-top:8px}
+body[data-design='blueprint'] .project-step-list .space-step{min-width:0;text-align:left;white-space:normal;overflow-wrap:break-word}
+body[data-design='blueprint'] .project-next{font-size:11px;color:var(--muted);margin:10px 0}
+body[data-design='blueprint'] .project-links{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+body[data-design='blueprint'] .project-links a,body[data-design='blueprint'] .upsc-source-link{display:inline-flex;align-items:center;gap:5px;color:var(--blueprint-action);font-size:11px;font-weight:700;text-decoration:none}
+body[data-design='blueprint'] .project-actions{display:flex;align-items:center;gap:8px;margin-top:12px}
+body[data-design='blueprint'] .project-empty{grid-column:1/-1;padding:24px;border:1px dashed var(--border);border-radius:10px;color:var(--muted)}
+body[data-design='blueprint'] .project-empty strong{color:var(--text)}
+body[data-design='blueprint'] .project-empty p{font-size:12px;margin:5px 0 14px}
+body[data-design='blueprint'] .upsc-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 22px;border:1px solid var(--border);border-radius:11px;background:var(--blueprint-challenge);margin-bottom:15px}
+body[data-design='blueprint'] .upsc-eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:800;color:var(--blueprint-action)}
+body[data-design='blueprint'] .upsc-hero h2{font-family:'DM Sans',sans-serif;font-size:20px;line-height:1.25;margin:7px 0 5px}
+body[data-design='blueprint'] .upsc-hero p{font-size:12px;color:var(--muted);margin:0}
+body[data-design='blueprint'] .upsc-attempt{display:flex;flex-direction:column;gap:3px;min-width:150px;padding-left:18px;border-left:1px solid var(--border)}
+body[data-design='blueprint'] .upsc-attempt span,body[data-design='blueprint'] .upsc-attempt small{font-size:10px;color:var(--muted)}
+body[data-design='blueprint'] .upsc-attempt strong{font-size:19px}
+body[data-design='blueprint'] .upsc-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 9px;margin:4px 0 14px;scrollbar-width:none}
+body[data-design='blueprint'] .upsc-tabs::-webkit-scrollbar{display:none}
+body[data-design='blueprint'] .upsc-tab{flex:0 0 auto;border:1px solid var(--border);border-radius:8px;padding:8px 11px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700}
+body[data-design='blueprint'] .upsc-tab.active{background:var(--green-dark);border-color:var(--blueprint-action);color:var(--blueprint-action)}
+body[data-design='blueprint'] .upsc-view{min-width:0}
+body[data-design='blueprint'] .upsc-target-row{display:flex;align-items:center;gap:10px;margin:12px 0}
+body[data-design='blueprint'] .upsc-target-row>div{display:flex;flex-direction:column;flex:1;min-width:0}
+body[data-design='blueprint'] .upsc-target-row strong{font-size:13px}
+body[data-design='blueprint'] .upsc-target-row span{font-size:10px;color:var(--muted)}
+body[data-design='blueprint'] .upsc-target-row .input{width:76px;flex:0 0 76px}
+body[data-design='blueprint'] .upsc-shortcuts{display:flex;gap:7px;flex-wrap:wrap}
+body[data-design='blueprint'] .upsc-mini-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+body[data-design='blueprint'] .upsc-mini-row>div{display:flex;flex-direction:column;min-width:0}
+body[data-design='blueprint'] .upsc-mini-row strong{font-size:12px}
+body[data-design='blueprint'] .upsc-mini-row small,body[data-design='blueprint'] .upsc-mini-row>span{font-size:10px;color:var(--muted)}
+body[data-design='blueprint'] .upsc-empty{padding:14px 0;color:var(--muted);font-size:12px}
+body[data-design='blueprint'] .upsc-syllabus-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+body[data-design='blueprint'] .upsc-syllabus-toolbar .select{max-width:280px}
+body[data-design='blueprint'] .upsc-syllabus-group{margin-top:18px}
+body[data-design='blueprint'] .upsc-syllabus-heading{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+body[data-design='blueprint'] .upsc-syllabus-heading span{color:var(--muted);font-size:11px}
+body[data-design='blueprint'] .upsc-syllabus-item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid var(--border)}
+body[data-design='blueprint'] .upsc-check{width:24px;height:24px;min-width:24px;min-height:24px;display:grid;place-items:center;border:1px solid var(--blueprint-task-check);border-radius:6px;background:transparent;color:transparent;padding:0}
+body[data-design='blueprint'] .upsc-check .ico{width:14px;height:14px}
+body[data-design='blueprint'] .upsc-check.checked{background:#174ccb;border-color:#174ccb;color:white}
+body[data-design='blueprint'] .upsc-syllabus-copy{min-width:0}
+body[data-design='blueprint'] .upsc-syllabus-copy strong{display:block;font-size:12px;line-height:1.4;overflow-wrap:break-word;word-break:normal}
+body[data-design='blueprint'] .upsc-syllabus-copy small{display:block;color:var(--muted);font-size:10px;margin-top:3px;overflow-wrap:break-word}
+body[data-design='blueprint'] .upsc-syllabus-item.complete .upsc-syllabus-copy strong{color:var(--muted);text-decoration:line-through}
+body[data-design='blueprint'] .upsc-syllabus-actions{display:flex;gap:2px;align-items:center}
+body[data-design='blueprint'] .upsc-record{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+body[data-design='blueprint'] .upsc-record:last-child{border-bottom:0}
+body[data-design='blueprint'] .upsc-record-main{flex:1;min-width:0}
+body[data-design='blueprint'] .upsc-record-main>strong{display:block;font-size:13px;line-height:1.4;overflow-wrap:break-word;word-break:normal}
+body[data-design='blueprint'] .upsc-record-main p{font-size:11px;color:var(--muted);margin:5px 0;white-space:pre-wrap;overflow-wrap:break-word}
+body[data-design='blueprint'] .upsc-record-main small{display:block;font-size:10px;color:var(--muted);margin-top:5px;overflow-wrap:break-word}
+body[data-design='blueprint'] .upsc-record-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;color:var(--muted);font-size:10px}
+body[data-design='blueprint'] .upsc-record-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+body[data-design='blueprint'] .upsc-score,body[data-design='blueprint'] .upsc-answer-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin:7px 0}
+body[data-design='blueprint'] .upsc-score span{color:var(--blueprint-action);font-weight:800}
+body[data-design='blueprint'] .upsc-source-link{margin-top:8px}
+@media(max-width:780px){
+ body[data-design='blueprint'] .goal-list .managed-goal{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 0}
+ body[data-design='blueprint'] .managed-goal-main,body[data-design='blueprint'] .managed-goal-progress{width:100%;min-width:0}
+ body[data-design='blueprint'] .managed-goal-tags{display:flex;flex-wrap:wrap;gap:6px}
+ body[data-design='blueprint'] .goal-list .managed-goal h2{font-size:18px;line-height:1.35;margin:7px 0 8px;overflow-wrap:break-word;word-break:normal}
+ body[data-design='blueprint'] .managed-goal-details{display:flex;flex-wrap:wrap;gap:4px 12px}
+ body[data-design='blueprint'] .managed-goal-actions{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px;overflow:visible;overscroll-behavior:auto}
+ body[data-design='blueprint'] .managed-goal-actions .goal-action{flex:0 0 auto;min-height:34px;white-space:nowrap;padding:6px 8px}
+ body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-focus'],body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-archive'],body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='goal-restore'],body[data-design='blueprint'] .managed-goal-actions .goal-action.goal-delete{width:34px;min-width:34px;height:34px;padding:6px;margin:0;font-size:0}
+ body[data-design='blueprint'] .managed-goal-actions .goal-action[data-action='modal']{min-width:56px;width:auto;padding:6px 10px;font-size:14px}
+ body[data-design='blueprint'] .managed-goal-actions .btn-primary{min-height:34px;padding:6px 9px;font-size:12px}
+ body[data-design='blueprint'] .project-grid{grid-template-columns:minmax(0,1fr)}
+ body[data-design='blueprint'] .project-card{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:14px 0}
+ body[data-design='blueprint'] .project-card:last-child{border-bottom:0}
+ body[data-design='blueprint'] .project-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ body[data-design='blueprint'] .project-toolbar>.input{max-width:none;width:100%}
+ body[data-design='blueprint'] .project-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+ body[data-design='blueprint'] .project-filters .chip{flex:0 0 auto}
+ body[data-design='blueprint'] .upsc-hero{align-items:flex-start;flex-direction:column;padding:16px}
+ body[data-design='blueprint'] .upsc-attempt{border-left:0;border-top:1px solid var(--border);padding:10px 0 0;min-width:0;width:100%}
+ body[data-design='blueprint'] .upsc-target-row{flex-wrap:wrap}
+ body[data-design='blueprint'] .upsc-record{gap:7px}
+ body[data-design='blueprint'] .upsc-record-actions{gap:0}
+ body[data-design='blueprint'] .upsc-syllabus-item{grid-template-columns:28px minmax(0,1fr) auto;gap:7px}
+}
+@media(max-width:380px){
+ body[data-design='blueprint'] .upsc-record{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+ body[data-design='blueprint'] .upsc-record-actions{justify-content:flex-end}
+ body[data-design='blueprint'] .upsc-syllabus-item{grid-template-columns:26px minmax(0,1fr) auto;gap:6px}
+ body[data-design='blueprint'] .upsc-check{width:22px;height:22px;min-width:22px;min-height:22px}
+}
