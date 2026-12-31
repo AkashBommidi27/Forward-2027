@@ -80,7 +80,7 @@ try{
     await project.locator('[data-action="modal"]').first().click();await page.fill('#f_title','Updated synthetic project');await page.locator('#entity-form button[type=submit]').click();
     assert.ok(await page.locator('.project-card').filter({hasText:'Updated synthetic project'}).count()===1,'project create, milestone and edit flow');
     await page.evaluate(()=>location.hash='upsc');await page.locator('.upsc-tabs').waitFor();
-    await page.locator('[data-action="upsc-section"][data-section="syllabus"]').click();
+    await page.locator('.upsc-tabs [data-action="upsc-section"][data-section="syllabus"]').click();
     const syllabus=page.locator('.upsc-syllabus-item').first();await syllabus.waitFor();await syllabus.locator('[data-action="upsc-toggle-syllabus"]').click();
     assert.ok(await page.locator('.upsc-syllabus-item.complete').count()>=1,'UPSC syllabus completion toggle');
     await syllabus.locator('[data-action="upsc-add-revision"]').click();await page.locator('.upsc-revision-row').first().waitFor();
