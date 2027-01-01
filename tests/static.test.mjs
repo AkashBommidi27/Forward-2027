@@ -88,7 +88,7 @@ test('Quiet Momentum visual layer ships in PWA and Vercel and supports both them
  assert.match(css,/body\[data-theme='light'\]/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/--sidebar-accent/);
- assert.match(sw,/forward-2027-v17/);
+ assert.match(sw,/forward-2027-v18/);
  assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
 });
 
@@ -118,7 +118,7 @@ test('Projects and UPSC workspaces are first-class, persistent routes', () => {
  assert.match(app,/UPSC_COLLECTIONS/);
  assert.match(html,/id="nav-builder"/);
  assert.match(html,/BUILD & PREPARE/);
- assert.match(sw,/forward-2027-v17/);
+ assert.match(sw,/forward-2027-v18/);
 });
 test('Mobile goal actions wrap and task checkboxes stay compact', () => {
  const css=read('blueprint.css');
@@ -156,4 +156,20 @@ test('Roadmap alignment, Focus stopwatch, UPSC analytics, Project time and Comma
  assert.match(html,/id="open-search"/);
  assert.match(css,/\.check-button\{min-width:32px;min-height:32px;width:32px;height:32px\}/);
  assert.doesNotMatch(css,/flex-wrap:nowrap;gap:5px;padding-top:8px;overflow-x:auto/);
+});
+
+test('Journal drafts, date-grouped timeline, sticky search fix, inline media/video and topbar progress ship cleanly', () => {
+ const app=read('app.js'), media=read('media.js'), cloud=read('cloud.js'), html=read('index.html'), sql=read('supabase/migrations/20270102000100_forward_files_video.sql');
+ assert.match(app,/forward2027-journal-draft-v1/);
+ assert.match(app,/journal-draft-card/);
+ assert.match(app,/journal-month-group/);
+ assert.match(app,/journal-clear-search/);
+ assert.match(app,/journal-attach-mount/);
+ assert.match(media,/mountJournalModal/);
+ assert.match(media,/refreshJournalAttachments/);
+ assert.match(cloud,/VIDEO_LIMIT=25\*1024\*1024/);
+ assert.match(sql,/video\/mp4/);
+ assert.match(sql,/26214400/);
+ assert.match(html,/header-year-fill/);
+ assert.match(html,/topbar-year-fill/);
 });

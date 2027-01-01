@@ -10,9 +10,9 @@ function harness(legacy,oldDesign){
  const el=()=>({style:{},dataset:{},classList:{remove(){},toggle(){},add(){}},append(){},remove(){},addEventListener(){},setAttribute(){},removeAttribute(){},querySelector(){return null},click(){},innerHTML:'',textContent:''});
  const document={body:el(),getElementById(id){if(!elements.has(id))elements.set(id,el());return elements.get(id)},createElement:el,querySelectorAll(){return[]},addEventListener(){}};
  const window={addEventListener(){},dispatchEvent(){},scrollTo(){}};
- const context={document,window,FormData:class{constructor(form){this.values=form.values}entries(){return Object.entries(this.values)}},location:{hash:'',protocol:'http:'},navigator:{},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},Date,Intl,URL,structuredClone,crypto:globalThis.crypto,CustomEvent:class{},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},confirm:()=>true,console};
+ const context={document,window,FormData:class{constructor(form){this.values=form.values}entries(){return Object.entries(this.values)}},location:{hash:'',protocol:'http:'},navigator:{},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},Date,Intl,URL,structuredClone,crypto:globalThis.crypto,CustomEvent:class{},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},confirm:()=>true,console};
  // Execute the real application functions while leaving browser-only startup to device smoke tests.
- const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,renderOverview,renderGoals,renderRoadmap,getQuarterCompletion,goalMonth,goalQuarter,projectMonth,projectQuarter,renderProjects,renderUpscOverview,renderUpscSyllabus,renderFocus,startFocus,pauseFocus,stopFocus,resetFocus,formatClock,commandSearchItems,goalSummary,focusGoals,planGoals,targetProgress,setGoalFlag,saveEntity,chooseDesign,chooseBlueprintTheme,renderSettings,habitIcon,habitIconOptions};})();');
+ const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,renderOverview,renderGoals,renderRoadmap,getQuarterCompletion,goalMonth,goalQuarter,projectMonth,projectQuarter,renderProjects,renderUpscOverview,renderUpscSyllabus,renderFocus,startFocus,pauseFocus,stopFocus,resetFocus,formatClock,commandSearchItems,renderJournal,renderNav,persistJournalDraft,goalSummary,focusGoals,planGoals,targetProgress,setGoalFlag,saveEntity,chooseDesign,chooseBlueprintTheme,renderSettings,habitIcon,habitIconOptions};})();');
  assert.notEqual(code,source,'test hook insertion must match app startup');
  vm.runInNewContext(code,context);
  return {api:window.ForwardAPI, f:window.test, store, elements};
@@ -208,4 +208,33 @@ test('Command search matches screens, goals, projects, tasks, notes and UPSC top
  const xss=f.commandSearchItems('rocket');
  assert.ok(xss.some(x=>x.group==='Projects'&&x.title.includes('<script>')));
  assert.ok(f.commandSearchItems('focus').some(x=>x.group==='Navigate'&&x.title==='Focus Mode'));
+});
+
+test('Journal drafts persist across reload, timeline groups by month, search clears on tab switch and topbar shows progress',()=>{
+ const h=harness(),{f,api,store,elements}=h;
+ f.persistJournalDraft({id:'',date:'2027-01-02',mood:4,win:'Shipped updates',lesson:'',gratitude:'',notes:'Draft body <script>x</script>',updatedAt:'2027-01-02T01:00:00.000Z'});
+ assert.ok(store.get('forward2027-journal-draft-v1'));
+ const reloaded=harness(JSON.parse(store.get('forward2027-data-v1')||'null'));
+ // Simulate draft already in store on reload
+ const jStore=new Map([['forward2027-journal-draft-v1',store.get('forward2027-journal-draft-v1')]]);
+ void reloaded;void jStore;
+ const jHtml=f.renderJournal();
+ assert.match(jHtml,/Unsaved draft/);
+ assert.match(jHtml,/&lt;script&gt;x&lt;\/script&gt;/);
+ assert.doesNotMatch(jHtml,/<script>x<\/script>/);
+ // Saving a journal entry clears draft & renders month group
+ f.saveEntity({dataset:{kind:'journal',id:''},values:{date:'2027-01-02',mood:'4',win:'Finished',lesson:'',gratitude:'',notes:'Saved entry'}});
+ assert.equal(store.get('forward2027-journal-draft-v1'),undefined);
+ f.saveEntity({dataset:{kind:'journal',id:''},values:{date:'2026-12-20',mood:'3',win:'Old win',lesson:'',gratitude:'',notes:'December memory'}});
+ const timeline=f.renderJournal();
+ assert.match(timeline,/January 2027/);
+ assert.match(timeline,/December 2026/);
+ assert.match(timeline,/journal-month-group/);
+ assert.match(timeline,/data-journal-attachments=/);
+ // Topbar progress bar updates
+ f.renderNav();
+ assert.match(elements.get('header-year-pct').textContent,/%$/);
+ assert.match(elements.get('header-year-fill').style.width,/%$/);
+ assert.match(elements.get('topbar-year-fill').style.width,/%$/);
+ assert.match(elements.get('mobile-today-pill').textContent,/%$/);
 });

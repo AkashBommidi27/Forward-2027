@@ -1,3 +1,11 @@
+## 2027-01-02 — Journal drafts, timeline, attachments (with video) & topbar year progress
+
+- Auto-saved Journal drafts (`forward2027-journal-draft-v1`, scoped per account): clicking outside or pressing `Escape` saves your writing instead of discarding it, and displays a Draft card on `#journal` with **Continue writing** and **Discard draft**.
+- Fixed sticky Journal search state by resetting transient tab search/filters when switching tabs (while preserving Command Search jumps) and added a **Clear** button.
+- Grouped Journal entries chronologically by **Month & Year** (latest month expanded, older months collapsible) with **Month** and **Mood** filters alongside keyword search.
+- Added inline **Attach file / Record voice** controls inside the Journal editor and inline previews (image, audio, video, download, delete) on entry cards reusing the private `forward-files` bucket. Added migration `20270102000100_forward_files_video.sql` enabling `video/mp4`, `video/webm`, and `video/quicktime` with a 25 MB bucket cap (non-videos remain capped at 6 MB).
+- Added today's date + **2027 year progress bar** directly in the topbar (`#header-date-wrap` on desktop, compact pill on tablet, and a `2px` edge progress strip across all widths). Bumped PWA cache to `forward-2027-v18`.
+
 ## 2027-01-02 — Roadmap/Goals alignment, Focus stopwatch, UPSC analytics, Project time & Command search
 
 - Aligned the 2027 Roadmap with active goals (by 2027 deadline month/quarter, plus an ongoing section for undated goals) and linked projects; quarter completion now blends milestones and goals.

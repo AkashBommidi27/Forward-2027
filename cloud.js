@@ -217,9 +217,10 @@ async function init(){
  window.addEventListener('online',()=>{if(user){if(dirty)void flush();else void refreshRemote().catch(()=>{})}});
 }
 // All storage access remains authenticated; object keys only address the active account.
-const FILE_LIMIT=6*1024*1024;
-const fileTypes=Object.freeze({'pdf':'application/pdf','png':'image/png','jpg':'image/jpeg','jpeg':'image/jpeg','webp':'image/webp','gif':'image/gif','txt':'text/plain','csv':'text/csv','docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','webm':'audio/webm','m4a':'audio/mp4','mp4':'audio/mp4','ogg':'audio/ogg','mp3':'audio/mpeg','wav':'audio/wav','aac':'audio/aac','flac':'audio/flac'});
-const fileMime=name=>{const ext=String(name).split('.').pop().toLowerCase();return Object.hasOwn(fileTypes,ext)?fileTypes[ext]:''};
+const FILE_LIMIT=6*1024*1024,VIDEO_LIMIT=25*1024*1024;
+const fileTypes=Object.freeze({'pdf':'application/pdf','png':'image/png','jpg':'image/jpeg','jpeg':'image/jpeg','webp':'image/webp','gif':'image/gif','txt':'text/plain','csv':'text/csv','docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','webm':'audio/webm','m4a':'audio/mp4','mp4':'video/mp4','mov':'video/quicktime','ogg':'audio/ogg','mp3':'audio/mpeg','wav':'audio/wav','aac':'audio/aac','flac':'audio/flac'});
+const fileMime=(name,declaredType='')=>{const ext=String(name).split('.').pop().toLowerCase();const base=Object.hasOwn(fileTypes,ext)?fileTypes[ext]:'';if(!base)return '';if(ext==='webm'&&declaredType==='video/webm')return 'video/webm';if(ext==='mp4'&&declaredType==='audio/mp4')return 'audio/mp4';return base};
+const fileLimitFor=mime=>String(mime||'').startsWith('video/')?VIDEO_LIMIT:FILE_LIMIT;
 const fileKeyOK=name=>typeof name==='string'&&/^[a-f0-9-]{36}__[a-z]+__[A-Za-z0-9_-]{1,80}__[A-Za-z0-9_.-]{1,120}$/.test(name)&&!name.includes('..');
 async function fileOperation(fn){
  if(!client||!user)throw Error('Sign in to access private files.');
@@ -230,12 +231,13 @@ async function fileOperation(fn){
  return data;
 }
 const files={
- limit:FILE_LIMIT,mime:fileMime,
- async list(offset=0){return fileOperation((bucket,id)=>bucket.list(id,{limit:50,offset,sortBy:{column:'created_at',order:'desc'}}))},
+ limit:FILE_LIMIT,videoLimit:VIDEO_LIMIT,mime:fileMime,limitFor:fileLimitFor,
+ async list(offset=0,limit=50){return fileOperation((bucket,id)=>bucket.list(id,{limit,offset,sortBy:{column:'created_at',order:'desc'}}))},
+ async listAll(){const rows=[];for(let offset=0;offset<500;offset+=100){const page=await files.list(offset,100);if(!page?.length)break;rows.push(...page);if(page.length<100)break}return rows},
  async upload(file,link='none:unlinked'){
-  const mime=fileMime(file?.name),base=String(file?.name||'').replace(/[^A-Za-z0-9_.-]/g,'_').replace(/\.{2,}/g,'.').slice(-120);
+  const mime=fileMime(file?.name,file?.type),max=fileLimitFor(mime),base=String(file?.name||'').replace(/[^A-Za-z0-9_.-]/g,'_').replace(/\.{2,}/g,'.').slice(-120);
   const [kind,record]=String(link).split(':');
-  if(!mime||!file?.size||file.size>FILE_LIMIT)throw Error('Choose a supported file up to 6 MB.');
+  if(!mime||!file?.size||file.size>max)throw Error(mime.startsWith('video/')?'Video files must be 25 MB or smaller.':'Choose a supported file up to 6 MB.');
   if(!['none','idea','project','watch','collection','note','task','journal'].includes(kind)||!/^[A-Za-z0-9_-]{1,80}$/.test(record)||record.includes('__'))throw Error('Invalid linked record.');
   const key=crypto.randomUUID()+'__'+kind+'__'+record+'__'+base;
   if(!fileKeyOK(key))throw Error('Invalid file name.');
