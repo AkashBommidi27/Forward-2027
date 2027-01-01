@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
-const root=new URL('../',import.meta.url).pathname;
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
 const exec=(env={})=>spawnSync(process.execPath,['scripts/build.mjs'],{cwd:root,env:{...process.env,SUPABASE_URL:'',SUPABASE_PUBLISHABLE_KEY:'',...env},encoding:'utf8'});
 test('build makes explicit local-only config without cloud variables',()=>{
  const r=exec();assert.equal(r.status,0,r.stderr);

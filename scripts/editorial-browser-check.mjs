@@ -77,7 +77,7 @@ try{
     await page.locator('#entity-form button[type=submit]').click();
     const project=page.locator('[data-project-id]').filter({hasText:'Synthetic AI project'});await project.waitFor();
     await project.locator('[data-action="space-step"]').first().click();
-    await project.locator('[data-action="modal"]').first().click();await page.fill('#f_title','Updated synthetic project');await page.locator('#entity-form button[type=submit]').click();
+    await project.locator('[data-action="modal"][data-kind="project"]').click();await page.fill('#f_title','Updated synthetic project');await page.locator('#entity-form button[type=submit]').click();
     assert.ok(await page.locator('.project-card').filter({hasText:'Updated synthetic project'}).count()===1,'project create, milestone and edit flow');
     await page.evaluate(()=>location.hash='upsc');await page.locator('.upsc-tabs').waitFor();
     await page.locator('.upsc-tabs [data-action="upsc-section"][data-section="syllabus"]').click();
@@ -200,7 +200,7 @@ try{
  await page.locator('.dashboard-blueprint').waitFor();
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:15000});
  await offline.setOffline(true);await page.reload();await page.locator('.dashboard-blueprint').waitFor();
- assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v16');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
+ assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v17');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
  assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
  await page.evaluate(()=>location.hash='learn');await page.locator('.learn-option').first().waitFor();assert.equal(await page.locator('.learn-option').count(),4);
  await offline.close();console.log('Offline cached Blueprint shell, fonts, icon and challenge passed');

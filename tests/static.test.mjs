@@ -88,7 +88,7 @@ test('Quiet Momentum visual layer ships in PWA and Vercel and supports both them
  assert.match(css,/body\[data-theme='light'\]/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/--sidebar-accent/);
- assert.match(sw,/forward-2027-v16/);
+ assert.match(sw,/forward-2027-v17/);
  assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
 });
 
@@ -118,7 +118,7 @@ test('Projects and UPSC workspaces are first-class, persistent routes', () => {
  assert.match(app,/UPSC_COLLECTIONS/);
  assert.match(html,/id="nav-builder"/);
  assert.match(html,/BUILD & PREPARE/);
- assert.match(sw,/forward-2027-v16/);
+ assert.match(sw,/forward-2027-v17/);
 });
 test('Mobile goal actions wrap and task checkboxes stay compact', () => {
  const css=read('blueprint.css');
@@ -139,4 +139,21 @@ test('Blueprint responsive polish removes duplicate actions and exposes goal edi
  assert.match(app,/Your journal is ready/);
  assert.match(app,/panel-sub">\$\{escapeHTML\(dayName\(d\)\)\}<\/div>/);
  assert.match(app,/aria-label=\"Edit goal:/);
+});
+
+test('Roadmap alignment, Focus stopwatch, UPSC analytics, Project time and Command search ship cleanly', () => {
+ const app=read('app.js'), css=read('blueprint.css'), html=read('index.html');
+ assert.match(app,/function roadmapGoalRow\(/);
+ assert.match(app,/function formatClock\(/);
+ assert.match(app,/function stopFocus\(/);
+ assert.match(app,/function recordFocusSession\(/);
+ assert.match(app,/function upscStudyChart\(/);
+ assert.match(app,/function upscPaperProgressGrid\(/);
+ assert.match(app,/data-kind="upsc-syllabus" data-id="/);
+ assert.match(app,/data-action="focus-project"/);
+ assert.match(app,/kind==='project-time'/);
+ assert.match(app,/function openCommandSearch\(/);
+ assert.match(html,/id="open-search"/);
+ assert.match(css,/\.check-button\{min-width:32px;min-height:32px;width:32px;height:32px\}/);
+ assert.doesNotMatch(css,/flex-wrap:nowrap;gap:5px;padding-top:8px;overflow-x:auto/);
 });

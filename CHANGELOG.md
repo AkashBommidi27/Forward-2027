@@ -1,3 +1,12 @@
+## 2027-01-02 — Roadmap/Goals alignment, Focus stopwatch, UPSC analytics, Project time & Command search
+
+- Aligned the 2027 Roadmap with active goals (by 2027 deadline month/quarter, plus an ongoing section for undated goals) and linked projects; quarter completion now blends milestones and goals.
+- Upgraded Focus Mode with an open-ended Stopwatch mode, **Stop & save** logging (30+ seconds), and optional linking to open Tasks, Projects (accumulating `loggedMinutes`), or UPSC study sessions (auto-logged to `upsc.studyLogs` without double-counting).
+- Added UPSC Prelims/Mains countdown cards with editable dates, a 7-day study bar chart vs. daily pace target, paper-wise syllabus progress bars, a Syllabus topic Delete button, and a Focus timer shortcut.
+- Added Project linking to Roadmap goals/quarters, Focus and manual **Log time** actions, and linked-project chips on Goal cards.
+- Added a keyboard-accessible cross-app Command Search palette (`Ctrl+K` / `Cmd+K` / `/` or topbar Search button) across screens, goals, projects, tasks, notes, My Space, habits, and UPSC records.
+- Cleaned up mobile habit `.check-button` sizing (`32×32px`), removed redundant overridden mobile goal CSS, added `search` and `refresh-cw` SVG icons, fixed Windows `fileURLToPath` paths in `scripts/build.mjs` and tests, and bumped PWA cache to `forward-2027-v17`.
+
 ## 2026-12-31 — Projects and UPSC workspaces
 
 - Added a dedicated Projects tab with status filters, search, project type, tech stack, repository/demo links, milestones, target dates and next actions. Existing project records remain intact and move out of the My Space list to avoid duplicate views.

@@ -42,6 +42,14 @@ Responsive layouts, searchable notes, theme palettes, privacy preferences and ru
 - [x] Consolidate to Blueprint light and Atlantic dark, with shared outline icons and responsive spacing.
 - [ ] Confirm visual comfort and launcher icon refresh on a physical Android phone.
 
+## Projects, UPSC & focused workflows (v0.3.x)
+- [x] Dedicated Projects workspace with goal/quarter roadmap linking, focus timer launch, and time logging.
+- [x] Dedicated UPSC CSE 2027 workspace with countdown dates, 7-day study chart, paper-wise progress bars, and syllabus delete.
+- [x] Roadmap ↔ Goals alignment blending milestones and active goals by month and quarter.
+- [x] Focus Mode open-ended Stopwatch, Stop & save, and optional Task/Project/UPSC session linking.
+- [x] Cross-app Command Search (`Ctrl/Cmd + K` / `/`).
+- [x] Windows-safe `fileURLToPath` paths for `scripts/build.mjs` and test runners.
+
 ## v0.4.0 — Reliability and mobile (not shipped; issues #2 and #3)
 - [ ] Account deletion, privacy/retention policy and secure shared-device handling.
 - [ ] Per-record sync and deterministic conflict merging, rather than choosing entire snapshots.

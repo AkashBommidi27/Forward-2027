@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-const root=new URL('../',import.meta.url).pathname;
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
 const read=path=>readFileSync(resolve(root,path),'utf8');
 
 test('browser cloud stays opt-in, never exposes server secrets',()=>{
@@ -88,7 +89,7 @@ test('Google sign-in appears near the top of Settings',()=>{
 });
 test('PWA uses network-first resources to avoid permanently stale sign-in UI',()=>{
  const sw=read('sw.js');
- assert.match(sw,/forward-2027-v16/);
+ assert.match(sw,/forward-2027-v17/);
  assert.match(sw,/fetch\(request,\{cache:'no-cache'\}\)/);
  assert.match(sw,/fetch\(request,\{cache:'no-store'\}\)/);
  assert.match(sw,/caches\.match\(request\)/);

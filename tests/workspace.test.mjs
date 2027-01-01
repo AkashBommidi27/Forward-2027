@@ -12,7 +12,7 @@ function harness(legacy,oldDesign){
  const window={addEventListener(){},dispatchEvent(){},scrollTo(){}};
  const context={document,window,FormData:class{constructor(form){this.values=form.values}entries(){return Object.entries(this.values)}},location:{hash:'',protocol:'http:'},navigator:{},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},Date,Intl,URL,structuredClone,crypto:globalThis.crypto,CustomEvent:class{},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},confirm:()=>true,console};
  // Execute the real application functions while leaving browser-only startup to device smoke tests.
- const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,renderOverview,renderGoals,goalSummary,focusGoals,planGoals,targetProgress,setGoalFlag,saveEntity,chooseDesign,chooseBlueprintTheme,renderSettings,habitIcon,habitIconOptions};})();');
+ const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,renderOverview,renderGoals,renderRoadmap,getQuarterCompletion,goalMonth,goalQuarter,projectMonth,projectQuarter,renderProjects,renderUpscOverview,renderUpscSyllabus,renderFocus,startFocus,pauseFocus,stopFocus,resetFocus,formatClock,commandSearchItems,goalSummary,focusGoals,planGoals,targetProgress,setGoalFlag,saveEntity,chooseDesign,chooseBlueprintTheme,renderSettings,habitIcon,habitIconOptions};})();');
  assert.notEqual(code,source,'test hook insertion must match app startup');
  vm.runInNewContext(code,context);
  return {api:window.ForwardAPI, f:window.test, store, elements};
@@ -127,4 +127,85 @@ test('Habit icons preserve old metadata and do not expose emoji as control label
  assert.equal(h.f.habitIcon({emoji:'💪',category:'health'}),'dumbbell');
  const options=h.f.habitIconOptions(custom);assert.ok(options.some(([value,label])=>value===custom&&label.includes('previous custom')));
  assert.ok(options.every(([,label])=>!/\p{Extended_Pictographic}/u.test(label)));
+});
+
+test('Roadmap automatically reflects active goals, linked projects and combined quarter progress',()=>{
+ const h=harness(),{f,api}=h;
+ const q2Goal=api.snapshot().goals.find(g=>g.id==='g_product');
+ assert.equal(f.goalMonth(q2Goal),6);assert.equal(f.goalQuarter(q2Goal),2);
+ f.saveSpace('project',null,{title:'AI Launchpad',status:'In progress',goalId:'g_product',quarter:'2',techStack:'Node, Supabase'});
+ const p=api.snapshot().workspaceItems[0];
+ assert.equal(f.projectQuarter(p),2);assert.equal(f.projectMonth(p),6);
+ const q2Before=f.getQuarterCompletion(2);
+ f.handleAction({dataset:{action:'increment-goal',id:'g_product'}});
+ const q2After=f.getQuarterCompletion(2);
+ assert.ok(q2After>q2Before,'completing a goal must raise its quarter completion');
+ const road=f.renderRoadmap();
+ assert.match(road,/Launch a production-grade AI product/);
+ assert.match(road,/AI Launchpad/);
+ assert.match(road,/Goals due this month/);
+ f.handleAction({dataset:{action:'filter-goal-status',status:'completed'}});
+ const goalsHtml=f.renderGoals();
+ assert.match(goalsHtml,/AI Launchpad/);
+});
+
+test('Focus stopwatch records elapsed time on Stop & save and links to Projects and UPSC without double-counting',()=>{
+ const h=harness(),{f,api}=h;
+ f.saveSpace('project',null,{title:'Compiler Lab',status:'In progress'});
+ const proj=api.snapshot().workspaceItems[0];
+ // Switch to stopwatch and link to project
+ f.handleAction({dataset:{action:'focus-project',id:proj.id}});
+ f.handleAction({dataset:{action:'focus-mode',mode:'stopwatch'}});
+ const realNow=Date.now;let t=1_800_000_000_000;Date.now=()=>t;
+ try{
+  f.startFocus();
+  t+=15*60*1000;
+  f.stopFocus();
+ }finally{Date.now=realNow}
+ let snap=api.snapshot();
+ assert.equal(snap.workspaceItems[0].loggedMinutes,15);
+ assert.equal(snap.focusSessions.at(-1).minutes,15);
+ assert.equal(snap.focusSessions.at(-1).mode,'stopwatch');
+ // Manual project time modal path
+ f.saveEntity({dataset:{kind:'project-time',id:proj.id},values:{minutes:'45',date:api.today(),note:'Tests'}});
+ assert.equal(api.snapshot().workspaceItems[0].loggedMinutes,60);
+ assert.match(f.renderProjects(),/1h logged/);
+ // Focus linked to UPSC also records into upsc.studyLogs once
+ f.handleAction({dataset:{action:'focus-upsc'}});
+ f.handleAction({dataset:{action:'focus-mode',mode:'stopwatch'}});
+ t=1_800_000_000_000;Date.now=()=>t;
+ try{
+  f.startFocus();
+  t+=20*60*1000;
+  f.stopFocus();
+ }finally{Date.now=realNow}
+ snap=api.snapshot();
+ assert.equal(snap.upsc.studyLogs.length,1);
+ assert.equal(snap.upsc.studyLogs[0].minutes,20);
+ assert.equal(f.formatClock(3665),'1:01:05');
+});
+
+test('UPSC countdown, paper-wise analytics, syllabus delete and legacy backup compatibility',()=>{
+ const legacy=harness().api.snapshot();delete legacy.upsc.prelimsDate;delete legacy.upsc.mainsDate;
+ const h=harness(legacy),{f,api}=h;
+ assert.match(api.snapshot().upsc.prelimsDate,/^\d{4}-\d{2}-\d{2}$/);
+ const ov=f.renderUpscOverview(),syl=f.renderUpscSyllabus();
+ assert.match(ov,/Prelims target/);assert.match(ov,/Mains target/);
+ assert.match(ov,/upsc-chart-bars/);assert.match(ov,/Paper-wise syllabus progress/);
+ assert.match(syl,/data-action="delete" data-kind="upsc-syllabus"/);
+ const beforeCount=api.snapshot().upsc.syllabus.length;
+ f.handleAction({dataset:{action:'delete',kind:'upsc-syllabus',id:api.snapshot().upsc.syllabus[0].id}});
+ assert.equal(api.snapshot().upsc.syllabus.length,beforeCount-1);
+});
+
+test('Command search matches screens, goals, projects, tasks, notes and UPSC topics safely',()=>{
+ const h=harness(),{f,api}=h;
+ f.saveSpace('project',null,{title:'<script>bad</script> Rocket',status:'In progress'});
+ api.transact('note.create',{title:'Polity notes',body:'Article 21'});
+ const res=f.commandSearchItems('polity');
+ assert.ok(res.some(x=>x.group==='Notes'&&x.title==='Polity notes'));
+ assert.ok(res.some(x=>x.group==='UPSC'&&/polity/i.test(x.title)));
+ const xss=f.commandSearchItems('rocket');
+ assert.ok(xss.some(x=>x.group==='Projects'&&x.title.includes('<script>')));
+ assert.ok(f.commandSearchItems('focus').some(x=>x.group==='Navigate'&&x.title==='Focus Mode'));
 });
