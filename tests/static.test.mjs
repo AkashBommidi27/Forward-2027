@@ -88,7 +88,7 @@ test('Quiet Momentum visual layer ships in PWA and Vercel and supports both them
  assert.match(css,/body\[data-theme='light'\]/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/--sidebar-accent/);
- assert.match(sw,/forward-2027-v18/);
+ assert.match(sw,/forward-2027-v19/);
  assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
 });
 
@@ -118,7 +118,7 @@ test('Projects and UPSC workspaces are first-class, persistent routes', () => {
  assert.match(app,/UPSC_COLLECTIONS/);
  assert.match(html,/id="nav-builder"/);
  assert.match(html,/BUILD & PREPARE/);
- assert.match(sw,/forward-2027-v18/);
+ assert.match(sw,/forward-2027-v19/);
 });
 test('Mobile goal actions wrap and task checkboxes stay compact', () => {
  const css=read('blueprint.css');

@@ -1,3 +1,8 @@
+## 2027-01-02 — Keep Journal months collapsed until selected
+
+- Journal month groups now default to **collapsed** when no search, month, or mood filter is active, so no entry stays open until you click a month or pick a filter.
+- Added **Expand all** / **Collapse all** controls in the Journal count row (Collapse all also resets active filters) and clarified the default month option as **All months (collapsed)**. Bumped PWA cache to `forward-2027-v19`.
+
 ## 2027-01-02 — Journal drafts, timeline, attachments (with video) & topbar year progress
 
 - Auto-saved Journal drafts (`forward2027-journal-draft-v1`, scoped per account): clicking outside or pressing `Escape` saves your writing instead of discarding it, and displays a Draft card on `#journal` with **Continue writing** and **Discard draft**.

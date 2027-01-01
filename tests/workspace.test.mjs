@@ -230,6 +230,10 @@ test('Journal drafts persist across reload, timeline groups by month, search cle
  assert.match(timeline,/January 2027/);
  assert.match(timeline,/December 2026/);
  assert.match(timeline,/journal-month-group/);
+ assert.doesNotMatch(timeline,/journal-month-group" open>/,'months should default to collapsed for privacy');
+ assert.match(timeline,/journal-collapse-all/);
+ assert.match(timeline,/journal-expand-all/);
+ assert.match(timeline,/All months \(collapsed/);
  assert.match(timeline,/data-journal-attachments=/);
  // Topbar progress bar updates
  f.renderNav();
