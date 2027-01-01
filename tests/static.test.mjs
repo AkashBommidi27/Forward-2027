@@ -88,7 +88,7 @@ test('Quiet Momentum visual layer ships in PWA and Vercel and supports both them
  assert.match(css,/body\[data-theme='light'\]/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/--sidebar-accent/);
- assert.match(sw,/forward-2027-v19/);
+ assert.match(sw,/forward-2027-v20/);
  assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
 });
 
@@ -118,7 +118,7 @@ test('Projects and UPSC workspaces are first-class, persistent routes', () => {
  assert.match(app,/UPSC_COLLECTIONS/);
  assert.match(html,/id="nav-builder"/);
  assert.match(html,/BUILD & PREPARE/);
- assert.match(sw,/forward-2027-v19/);
+ assert.match(sw,/forward-2027-v20/);
 });
 test('Mobile goal actions wrap and task checkboxes stay compact', () => {
  const css=read('blueprint.css');
@@ -172,4 +172,26 @@ test('Journal drafts, date-grouped timeline, sticky search fix, inline media/vid
  assert.match(sql,/26214400/);
  assert.match(html,/header-year-fill/);
  assert.match(html,/topbar-year-fill/);
+});
+
+test('Home daily sparks bank ships offline with zero duplicates across all 365 days of 2027', async () => {
+ const sw=read('sw.js'), html=read('index.html'), build=read('scripts/build.mjs');
+ assert.ok(html.includes('daily-sparks.js'));
+ assert.ok(sw.includes('./daily-sparks.js'));
+ assert.ok(build.includes('daily-sparks.js'));
+ const vm=await import('node:vm');
+ const seen=new Set();
+ const store=new Map();
+ const ctx={window:{},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},Date,Math,Array,Number,JSON,Object};
+ vm.runInNewContext(read('daily-sparks.js'),ctx);
+ const api=ctx.window.ForwardDailySparks;
+ assert.ok(api.SPARKS.length>=365,'must cover a full year without repeats');
+ const uniqueTexts=new Set(api.SPARKS.map(x=>x[2].toLowerCase().trim()));
+ assert.equal(uniqueTexts.size,api.SPARKS.length,'every spark must be unique');
+ for(let i=0;i<365;i++){seen.add(api.dailyIndex(new Date(2027,0,1+i)))}
+ assert.equal(seen.size,365,'all 365 days of 2027 must show distinct sparks');
+ const picks=new Set();
+ api.today(new Date(2027,0,2));
+ for(let i=0;i<25;i++)picks.add(api.next().idx);
+ assert.equal(picks.size,25,'next() must not repeat recent sparks');
 });

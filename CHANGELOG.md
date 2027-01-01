@@ -1,3 +1,8 @@
+## 2027-01-02 — Daily quote & fact spark on Home
+
+- Added `daily-sparks.js` with **463 unique, multi-domain facts and documented quotes** (308 facts + 155 quotes across 26 fields including Mathematics, Physics, Computer Science, Polity, History, Economics, Biology, Neuroscience, Astrophysics, Philosophy, Engineering, and Strategy).
+- Every day of 2027 displays a distinct entry inside the Home hero card with a non-repeating **Another** button (device-local seen history, zero cloud snapshot changes). Bumped PWA cache to `forward-2027-v20`.
+
 ## 2027-01-02 — Keep Journal months collapsed until selected
 
 - Journal month groups now default to **collapsed** when no search, month, or mood filter is active, so no entry stays open until you click a month or pick a filter.

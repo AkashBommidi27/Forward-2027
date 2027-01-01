@@ -200,7 +200,7 @@ try{
  await page.locator('.dashboard-blueprint').waitFor();
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:15000});
  await offline.setOffline(true);await page.reload();await page.locator('.dashboard-blueprint').waitFor();
- assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v19');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
+ assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v20');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
  assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
  await page.evaluate(()=>location.hash='learn');await page.locator('.learn-option').first().waitFor();assert.equal(await page.locator('.learn-option').count(),4);
  await offline.close();console.log('Offline cached Blueprint shell, fonts, icon and challenge passed');
