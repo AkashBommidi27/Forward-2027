@@ -12,7 +12,7 @@ function harness(legacy,oldDesign){
  const window={addEventListener(){},dispatchEvent(){},scrollTo(){}};
  const context={document,window,FormData:class{constructor(form){this.values=form.values}entries(){return Object.entries(this.values)}},location:{hash:'',protocol:'http:'},navigator:{},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},Date,Intl,URL,structuredClone,crypto:globalThis.crypto,CustomEvent:class{},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},confirm:()=>true,console};
  // Execute the real application functions while leaving browser-only startup to device smoke tests.
- const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,handleAction,isReminderDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,renderOverview,renderGoals,renderRoadmap,getQuarterCompletion,goalMonth,goalQuarter,projectMonth,projectQuarter,renderProjects,renderUpscOverview,renderUpscSyllabus,renderFocus,startFocus,pauseFocus,stopFocus,resetFocus,formatClock,commandSearchItems,renderJournal,renderNav,persistJournalDraft,goalSummary,focusGoals,planGoals,targetProgress,setGoalFlag,saveEntity,chooseDesign,chooseBlueprintTheme,renderSettings,habitIcon,habitIconOptions};})();');
+ const code=source.replace(/switchTheme\(data\.profile\.theme\);render\(\);setInterval\(focusTick,1000\);setInterval\(checkReminders,1000\*15\);checkReminders\(\);\s*\}\)\(\);\s*$/, 'window.test={initialData,normalizeData,saveSpace,promoteIdea,renderSpace,renderFavorites,renderLearning,handleAction,isReminderDue,isTaskAlarmDue,reminderNext,safeWorkspaceLink,renderEditorialOverview,renderOverview,renderGoals,renderRoadmap,getQuarterCompletion,goalMonth,goalQuarter,projectMonth,projectQuarter,renderProjects,renderUpscOverview,renderUpscSyllabus,renderFocus,startFocus,pauseFocus,stopFocus,resetFocus,formatClock,commandSearchItems,renderJournal,renderNav,persistJournalDraft,goalSummary,focusGoals,planGoals,targetProgress,setGoalFlag,saveEntity,chooseDesign,chooseBlueprintTheme,renderSettings,habitIcon,habitIconOptions};})();');
  assert.notEqual(code,source,'test hook insertion must match app startup');
  vm.runInNewContext(code,context);
  return {api:window.ForwardAPI, f:window.test, store, elements};
@@ -241,4 +241,46 @@ test('Journal drafts persist across reload, timeline groups by month, search cle
  assert.match(elements.get('header-year-fill').style.width,/%$/);
  assert.match(elements.get('topbar-year-fill').style.width,/%$/);
  assert.match(elements.get('mobile-today-pill').textContent,/%$/);
+});
+
+test('Favorites supports custom labels, ratings, pins, and survives reload',()=>{
+ const h=harness(),{f,api,store}=h;
+ f.saveSpace('favorite',null,{title:'Interstellar',category:'Movies',creator:'Christopher Nolan',rating:'9.5',status:'Loved',favorite:'yes',details:'Timeless score & visuals'});
+ f.saveSpace('favorite',null,{title:'Blinding Lights',category:'Songs',creator:'The Weeknd',rating:'8.5',status:'Revisit'});
+ const reloaded=harness(JSON.parse(store.get('forward2027-data-v1')));
+ const favs=reloaded.api.snapshot().workspaceItems.filter(x=>x.kind==='favorite');
+ assert.equal(favs.length,2);
+ assert.equal(favs[0].rating,9.5);assert.equal(favs[0].favorite,true);
+ const html=reloaded.f.renderFavorites();
+ assert.match(html,/Movies/);assert.match(html,/Songs/);assert.match(html,/9\.5\/10/);
+ assert.ok(reloaded.f.commandSearchItems('interstellar').some(x=>x.group==='Favorites'));
+});
+
+test('Learning tracker supports checklists, Focus stopwatch linking, manual time, and legacy backups',()=>{
+ const old=harness().api.snapshot();delete old.learningItems;
+ const h=harness(old),{f,api}=h;
+ assert.equal(api.snapshot().learningItems.length,0);
+ f.saveEntity({dataset:{kind:'learning',id:''},values:{title:'Transformer architecture',domain:'AI / ML',status:'Learning',priority:'high',steps:'Attention\nPositional encoding',resources:'https://example.com/paper',notes:'Read carefully'}});
+ const item=api.snapshot().learningItems[0];
+ f.handleAction({dataset:{action:'learn-step',id:item.id,step:item.steps[0].id}});
+ assert.equal(api.snapshot().learningItems[0].steps[0].done,true);
+ f.handleAction({dataset:{action:'focus-learning',id:item.id}});
+ f.handleAction({dataset:{action:'focus-mode',mode:'stopwatch'}});
+ const realNow=Date.now;let t=1_800_000_000_000;Date.now=()=>t;
+ try{f.startFocus();t+=25*60*1000;f.stopFocus();}finally{Date.now=realNow}
+ assert.equal(api.snapshot().learningItems[0].loggedMinutes,25);
+ f.saveEntity({dataset:{kind:'learning-time',id:item.id},values:{minutes:'35',date:api.today(),note:'Notes'}});
+ assert.equal(api.snapshot().learningItems[0].loggedMinutes,60);
+ assert.match(f.renderLearning(),/1h logged/);
+});
+
+test('Task alarms evaluate due date/time accurately and skip completed or disabled tasks',()=>{
+ const {f}=harness();
+ const now=new Date(2027,0,5,14,30);
+ const base={id:'t1',title:'Submit form',due:'2027-01-05',done:false,alarmEnabled:true,alarmTime:'14:30',alarmTone:'sunrise'};
+ assert.equal(f.isTaskAlarmDue(base,now),true);
+ assert.equal(f.isTaskAlarmDue({...base,done:true},now),false);
+ assert.equal(f.isTaskAlarmDue({...base,alarmEnabled:false},now),false);
+ assert.equal(f.isTaskAlarmDue({...base,alarmTime:'15:00'},now),false);
+ assert.equal(f.isTaskAlarmDue({...base,due:'2027-01-06'},now),false);
 });

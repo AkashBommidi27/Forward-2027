@@ -1,3 +1,10 @@
+## 2027-01-02 — Favorites tab, Learning tracker & per-task 6-tone alarms
+
+- Added a dedicated **Favorites** tab (`WORKSPACE → Favorites`) with custom user-created labels/sections (Movies, Songs, Books, Places, or any label), `0–10` ratings (`0.5` steps), creator/artist, notes, links, pinned all-time favorites, search, and sort controls (stored additively in `workspaceItems` as `kind: 'favorite'`).
+- Added a dedicated **Learning** tab (`BUILD & PREPARE → Learning`) beside Projects and UPSC with custom domains, status filters (`Want to learn`, `Learning`, `Practicing`, `Learned`), checklists, resource links, optional Goal linking, manual time logging, and **Focus Mode** stopwatch/timer linking (additive `learningItems` array).
+- Added **per-task alarms** (enable toggle, time, tone selector + preview, bell badge on every task row) and **6 distinct offline synthesized Web Audio tones** (`Gentle chime`, `Classic bell`, `Morning sunrise`, `Digital pulse`, `Warm marimba`, `Classic ring`) shared across Tasks and Reminders, with vibration & Stop-alarm banner when open and `.ics` calendar export including task alarms for closed-app OS alerts.
+- Added Favorites & Learning to Command Search (`Ctrl+K`), kept existing `My Space` items untouched, and bumped PWA cache to `forward-2027-v21`.
+
 ## 2027-01-02 — Daily quote & fact spark on Home
 
 - Added `daily-sparks.js` with **463 unique, multi-domain facts and documented quotes** (308 facts + 155 quotes across 26 fields including Mathematics, Physics, Computer Science, Polity, History, Economics, Biology, Neuroscience, Astrophysics, Philosophy, Engineering, and Strategy).

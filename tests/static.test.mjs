@@ -88,7 +88,7 @@ test('Quiet Momentum visual layer ships in PWA and Vercel and supports both them
  assert.match(css,/body\[data-theme='light'\]/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/--sidebar-accent/);
- assert.match(sw,/forward-2027-v20/);
+ assert.match(sw,/forward-2027-v21/);
  assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
 });
 
@@ -118,7 +118,7 @@ test('Projects and UPSC workspaces are first-class, persistent routes', () => {
  assert.match(app,/UPSC_COLLECTIONS/);
  assert.match(html,/id="nav-builder"/);
  assert.match(html,/BUILD & PREPARE/);
- assert.match(sw,/forward-2027-v20/);
+ assert.match(sw,/forward-2027-v21/);
 });
 test('Mobile goal actions wrap and task checkboxes stay compact', () => {
  const css=read('blueprint.css');
@@ -194,4 +194,16 @@ test('Home daily sparks bank ships offline with zero duplicates across all 365 d
  api.today(new Date(2027,0,2));
  for(let i=0;i<25;i++)picks.add(api.next().idx);
  assert.equal(picks.size,25,'next() must not repeat recent sparks');
+});
+
+test('Favorites tab, Learning tracker, and per-task 6-tone alarms ship cleanly', () => {
+ const app=read('app.js');
+ assert.match(app,/function renderFavorites\(/);
+ assert.match(app,/function renderLearning\(/);
+ assert.match(app,/function isTaskAlarmDue\(/);
+ assert.match(app,/const TONE_PATTERNS=/);
+ for(const tone of ['chime','bell','sunrise','pulse','marimba','ring'])assert.ok(app.includes(`${tone}:`),`missing tone ${tone}`);
+ assert.match(app,/UID:task-/);
+ assert.match(app,/focus-learning/);
+ assert.match(app,/learningItems/);
 });
