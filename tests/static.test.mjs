@@ -88,7 +88,7 @@ test('Quiet Momentum visual layer ships in PWA and Vercel and supports both them
  assert.match(css,/body\[data-theme='light'\]/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(css,/--sidebar-accent/);
- assert.match(sw,/forward-2027-v21/);
+ assert.match(sw,/forward-2027-v22/);
  assert.ok(!css.includes('@import'),'Do not introduce third-party font requests in a private offline-first app');
 });
 
@@ -118,7 +118,7 @@ test('Projects and UPSC workspaces are first-class, persistent routes', () => {
  assert.match(app,/UPSC_COLLECTIONS/);
  assert.match(html,/id="nav-builder"/);
  assert.match(html,/BUILD & PREPARE/);
- assert.match(sw,/forward-2027-v21/);
+ assert.match(sw,/forward-2027-v22/);
 });
 test('Mobile goal actions wrap and task checkboxes stay compact', () => {
  const css=read('blueprint.css');
@@ -206,4 +206,14 @@ test('Favorites tab, Learning tracker, and per-task 6-tone alarms ship cleanly',
  assert.match(app,/UID:task-/);
  assert.match(app,/focus-learning/);
  assert.match(app,/learningItems/);
+});
+
+test('2027 Plan merges My Goals and 2027 Roadmap with preserved route aliases', () => {
+ const app=read('app.js');
+ assert.match(app,/function renderPlan\(/);
+ assert.match(app,/function resolveRoute\(/);
+ assert.match(app,/data-action="plan-tab"/);
+ assert.match(app,/plan:'2027 Plan'/);
+ assert.match(app,/roadmap:'2027 Plan'/);
+ assert.match(app,/goals:'2027 Plan'/);
 });

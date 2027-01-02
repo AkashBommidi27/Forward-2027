@@ -14,7 +14,7 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const origin='http://127.0.0.1:'+server.address().port;
 const executablePath=process.env.CHROMIUM_EXECUTABLE||(existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined);
 let browser;
-const routes=['overview','planner','space','favorites','projects','upsc','learning','notes','files','learn','goals','roadmap','habits','journal','wellness','money','insights','reminders','focus','settings'];
+const routes=['overview','planner','space','favorites','projects','upsc','learning','notes','files','learn','plan','goals','roadmap','habits','journal','wellness','money','insights','reminders','focus','settings'];
 try{
  browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  for(const width of [320,390,768,1440]){
@@ -25,7 +25,7 @@ try{
   await page.goto(origin+'/?design=streamlined');
   await page.locator('.dashboard-blueprint').waitFor();
   assert.equal(await page.locator('body').getAttribute('data-design'),'blueprint','legacy design link resolves to Blueprint');
-  assert.equal(await page.locator('#nav-main button').count(),9);
+  assert.equal(await page.locator('#nav-main button').count(),8);
   assert.equal(await page.locator('.dashboard-column').count(),2);
   assert.equal(await page.locator('.hero').count(),0);
   if(width===1440){const gap=await page.evaluate(()=>document.querySelector('.ed-today-habits').getBoundingClientRect().top-document.querySelector('.ed-today-tasks').getBoundingClientRect().bottom);assert.ok(gap>=0&&gap<=20,'desktop dashboard should not leave empty rows');}
@@ -46,7 +46,7 @@ try{
    assert.equal(await page.locator('.ed-today-tasks .task-item').count(),4);
    const snap=await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot()));
    await page.goto(origin+'/?design=classic');await page.locator('.dashboard-blueprint').waitFor();
-   assert.equal(await page.locator('#nav-main button').count(),9);
+   assert.equal(await page.locator('#nav-main button').count(),8);
    assert.equal(await page.evaluate(()=>JSON.stringify(window.ForwardAPI.snapshot())),snap);
    assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
    await page.goto(origin+'/?design=classic#goals');await page.locator('.managed-goal').first().waitFor();
@@ -122,7 +122,7 @@ try{
    const controls=await page.locator('.topbar-right button').evaluateAll(nodes=>nodes.filter(n=>n.getBoundingClientRect().width).map(n=>({left:n.getBoundingClientRect().left,right:n.getBoundingClientRect().right})));
    assert.ok(controls.every(r=>r.left>=0&&r.right<=width+1),'all visible header actions fit');
   }
-  const labelMap={overview:'Home',planner:'Planner',space:'My Space',favorites:'Favorites',projects:'Projects',upsc:'UPSC',learning:'Learning',notes:'Notes',files:'Files',learn:'Daily Challenge',goals:'My Goals',roadmap:'2027 Roadmap',habits:'Daily Habits',journal:'Journal',wellness:'Wellness',money:'Money',insights:'Insights',reminders:'Reminders',focus:'Focus Mode',settings:'Settings'};
+  const labelMap={overview:'Home',planner:'Planner',space:'My Space',favorites:'Favorites',projects:'Projects',upsc:'UPSC',learning:'Learning',notes:'Notes',files:'Files',learn:'Daily Challenge',plan:'2027 Plan',goals:'2027 Plan',roadmap:'2027 Plan',habits:'Daily Habits',journal:'Journal',wellness:'Wellness',money:'Money',insights:'Insights',reminders:'Reminders',focus:'Focus Mode',settings:'Settings'};
   async function navigate(route){
    await page.evaluate(n=>location.hash=n,route);
    await page.waitForFunction(name=>document.querySelector('#breadcrumb').textContent===name,labelMap[route]);
@@ -200,7 +200,7 @@ try{
  await page.locator('.dashboard-blueprint').waitFor();
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:15000});
  await offline.setOffline(true);await page.reload();await page.locator('.dashboard-blueprint').waitFor();
- assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v21');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
+ assert.ok(await page.evaluate(async()=>{const cache=await caches.open('forward-2027-v22');return !!(await cache.match('./dm-sans-regular.ttf'))&&!!(await cache.match('./dm-sans-bold.ttf'))&&!!(await cache.match('./icon-192.png'))}));
  assert.equal(await page.locator('.dashboard-metrics .dash-metric').count(),4);
  await page.evaluate(()=>location.hash='learn');await page.locator('.learn-option').first().waitFor();assert.equal(await page.locator('.learn-option').count(),4);
  await offline.close();console.log('Offline cached Blueprint shell, fonts, icon and challenge passed');

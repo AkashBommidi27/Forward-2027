@@ -1,3 +1,8 @@
+## 2027-01-02 — Merge My Goals & 2027 Roadmap into 2027 Plan
+
+- Merged `My Goals` and `2027 Roadmap` into one sidebar tab: **`2027 Plan`** with two clean sub-tabs: **`Timeline`** (Q1–Q4 & Jan–Dec roadmap with monthly milestones, due goals, and linked projects) and **`Goals`** (Active / Done / Archived filters, auto-tracking, and up to 3 Home focus pins).
+- Preserved `#goals` and `#roadmap` as route aliases opening the matching sub-tab directly; zero data schema changes. Updated browser smoke tests (`#nav-main` count `8`) and bumped PWA cache to `forward-2027-v22`.
+
 ## 2027-01-02 — Favorites tab, Learning tracker & per-task 6-tone alarms
 
 - Added a dedicated **Favorites** tab (`WORKSPACE → Favorites`) with custom user-created labels/sections (Movies, Songs, Books, Places, or any label), `0–10` ratings (`0.5` steps), creator/artist, notes, links, pinned all-time favorites, search, and sort controls (stored additively in `workspaceItems` as `kind: 'favorite'`).
